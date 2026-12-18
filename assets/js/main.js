@@ -267,6 +267,7 @@ function setLang(next, live) {
   restartTyping();
   if (live) $$('.reveal').forEach(el => el.classList.add('in'));   // already read: show at once
   observeReveal();
+  fitHero();   // Arabic and English set the hero at different heights
   requestAnimationFrame(buildCircuit);
 }
 
@@ -461,7 +462,16 @@ if ('IntersectionObserver' in window) {
    SCROLL-LINKED PIECES
    ====================================================== */
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const isPinned = () => !RM && innerWidth > 900;
+/* The hero is pinned while the arm assembles, so it has to fit on the screen: anything below the
+   fold would stay out of reach (that is how the contact icons were lost on laptop screens).
+   The stylesheet scales it to the screen height; if it still does not fit, unpin it. */
+function fitHero() {
+  const hero = $('.hero'); if (!hero) return;
+  // the pinned area is the screen under the 66px header, but never less than its 600px min-height
+  const room = innerHeight - 66;
+  root.classList.toggle('heroFree', !RM && innerWidth > 900 && (room < 600 || hero.offsetHeight > room - 24));
+}
+const isPinned = () => !RM && innerWidth > 900 && !root.classList.contains('heroFree');
 function heroProgress() {
   if (RM) return 1;
   if (isPinned()) { const r = $('#home').getBoundingClientRect(); const span = r.height - innerHeight; return clamp(-r.top / (span > 0 ? span : 1)); }
@@ -647,9 +657,9 @@ function onScroll() {
   updateCircuit();
 }
 addEventListener('scroll', onScroll, { passive: true });
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(buildCircuit, 120); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fitHero(); buildCircuit(); }, 120); });
 addEventListener('load', buildCircuit);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildCircuit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitHero(); buildCircuit(); });
 if ('ResizeObserver' in window) new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(buildCircuit, 120); }).observe($('#jobs'));
 buildCircuit(); onScroll();
 })();

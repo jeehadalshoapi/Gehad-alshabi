@@ -127,6 +127,29 @@ h1{margin:0;font-weight:800;font-size:clamp(42px,7.4vw,96px);line-height:1.02;le
   .scrollCue{display:none}
 }
 
+/* the pinned hero must fit on the screen, or its bottom row (the contact icons) can never be
+   reached: on desktop its type and spacing scale with the screen height as well as the width */
+@media(min-width:901px){
+  h1{font-size:clamp(40px,min(7.4vw,10.5vh),96px)}
+  .hi{margin-bottom:min(10px,1.2vh)}
+  .role{margin-top:min(18px,2vh);font-size:clamp(22px,min(3.4vw,4.6vh),42px)}
+  .tag{margin-top:min(20px,2.2vh)}
+  .meta{margin-top:min(18px,2vh)}
+  .ctas{margin-top:min(26px,2.8vh)}
+  .stats{margin-top:min(28px,3vh)}
+  .social{margin-top:min(22px,2.4vh)}
+}
+@media(min-width:901px) and (max-height:820px){
+  .tag{font-size:16px}
+  .hero .btn{height:44px;padding:0 22px}
+  .stats li{padding:12px 18px}
+  .stats b{font-size:26px}
+}
+/* still too tall (a very short window): JS adds .heroFree and the hero scrolls normally, unpinned */
+.heroFree .heroTrack{height:auto}
+.heroFree .heroPin{position:static;height:auto;min-height:0;padding:40px 0 30px}
+.heroFree .scrollCue{display:none}
+
 /* sections */
 section{padding:110px 0 30px;position:relative}
 .secH{display:flex;align-items:center;gap:16px;margin:0 0 40px;font-size:clamp(26px,3.4vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1.15}
@@ -339,6 +362,7 @@ footer .credit{font-size:13px}footer .credit a{color:inherit}
    ========================================================== */
 :root[dir=rtl]{--font:"Cairo","Segoe UI",Tahoma,sans-serif}
 :root[dir=rtl] h1{letter-spacing:0;line-height:1.35;padding-bottom:.12em;font-size:clamp(38px,6.4vw,82px)}
+@media(min-width:901px){:root[dir=rtl] h1{font-size:clamp(36px,min(6.4vw,9vh),82px)}}
 :root[dir=rtl] .role,:root[dir=rtl] .secH,:root[dir=rtl] .job h3{letter-spacing:0}
 :root[dir=rtl] .role{line-height:1.4;font-size:clamp(22px,2.8vw,36px)}
 /* the longest Arabic role wraps on phones: hold two lines so the page does not jump while it types */
