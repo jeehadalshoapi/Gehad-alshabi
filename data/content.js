@@ -6,9 +6,10 @@
        "plain string"            → shown in both languages
        { en: "...", ar: "..." }  → shown per language
 
-   All prose below is taken VERBATIM from the two CVs:
-       en → Gehad_Alshabi_CV_EN.pdf
-       ar → Gehad_Alshabi_CV_AR.pdf
+   **double asterisks** mark bold words in the About paragraphs.
+
+   English prose is taken from Gehad_Alshabi_CV_EN.pdf (2026 edition).
+   Arabic is a translation of that same content.
    ============================================================ */
 
 window.CONTENT = {
@@ -17,12 +18,12 @@ window.CONTENT = {
   identity: {
     name:   { en: "Gehad Fatehi Alshabi", ar: "جهاد فتحي الشعبي" },
     handle: "jeemdev",
-    // The CV headline, split into the rotating titles
+    // the rotating titles under the name
     roles: [
-      { en: "Mechatronics Engineer",   ar: "مهندس ميكاترونكس" },
-      { en: "CAD/CAM Engineer",        ar: "مهندس CAD/CAM" },
-      { en: "Full-Stack Developer",    ar: "مطوّر Full-Stack" },
-      { en: "DevOps & AI Automation",  ar: "DevOps وأتمتة بالذكاء الاصطناعي" },
+      { en: "Mechatronics Engineer",     ar: "مهندس ميكاترونكس" },
+      { en: "CAD/CAM Engineer",          ar: "مهندس CAD/CAM" },
+      { en: "Industrial Automation",     ar: "الأتمتة الصناعية" },
+      { en: "Software & AI Automation",  ar: "البرمجيات وأتمتة الذكاء الاصطناعي" },
     ],
     tagline: {
       en: "Mechatronics engineer — I work where mechanical design, electrical control and automation meet, and build the software and infrastructure that runs alongside them.",
@@ -30,140 +31,131 @@ window.CONTENT = {
     },
     location: { en: "Riyadh, Saudi Arabia", ar: "الرياض، المملكة العربية السعودية" },
     avatar:   "assets/img/avatar.jpg",
+    initials: "GA",            // shown if the photo cannot load
     available: true,
   },
 
   /* ---------- 2. CONTACT ---------- */
   contact: {
-    email: "gehadalshabi@jeemdev.net",
-    phone: "+966 53 859 0948",            // set to "" to hide it from the site
-    links: [
-      { label: { en: "LinkedIn", ar: "لينكد إن" },     icon: "linkedin", url: "https://linkedin.com/in/gehad-al-shabi" },
-      { label: { en: "Google Play", ar: "جوجل بلاي" }, icon: "globe",    url: "https://play.google.com/store/apps/details?id=com.golazo.wc2026" },
-      { label: { en: "Email", ar: "البريد" },          icon: "mail",     url: "mailto:gehadalshabi@jeemdev.net" },
-    ],
-    // Formspree / Getform endpoint. Empty = the form opens the visitor's mail client.
+    email:    "gehadalshabi@gmail.com",
+    phone:    "+966 53 859 0948",
+    whatsapp: "https://wa.me/966538590948",
+    linkedin: "https://www.linkedin.com/in/gehad-al-shabi",
+    googlePlay: "https://play.google.com/store/apps/details?id=com.golazo.wc2026",
+    // shown on the Google Play card in the contact section
+    apps: "GOLAZO!, Trading Index, Brieflix",
+    // Formspree endpoint. Empty = the form opens the visitor's mail client.
     formEndpoint: "https://formspree.io/f/mjykezjy",
   },
 
-  /* ---------- 3. STATS (hero counters) ---------- */
+  /* ---------- 3. STATS (hero) ---------- */
   stats: [
-    { value: 4, suffix: "+", label: { en: "Years hands-on", ar: "سنوات خبرة" } },
-    { value: 6, suffix: "",  label: { en: "Projects",       ar: "مشاريع" } },
+    { value: "4+", label: { en: "Years hands-on",      ar: "سنوات من الخبرة العملية" } },
+    { value: "3",  label: { en: "Apps on Google Play", ar: "تطبيقات على Google Play" } },
   ],
 
   /* ---------- 4. ABOUT ---------- */
   about: {
     body: [
       {
-        en: "I'm a mechatronics engineer based in Riyadh. My work sits where mechanical, electrical and control engineering overlap: designing and installing control panels for industrial machines, laying out power distribution for solar PV systems, and building a remote I/O module that lets equipment on different protocols run as one system.",
-        ar: "مهندس ميكاترونكس مقيم في الرياض. يقع عملي عند تقاطع الهندسة الميكانيكية والكهربائية وهندسة التحكّم: تصميم وتركيب لوحات التحكّم للآلات الصناعية، ووضع مخططات توزيع الطاقة لأنظمة الطاقة الشمسية، وبناء وحدة إدخال وإخراج بعيدة تتيح لمعدّات تعمل ببروتوكولات مختلفة أن تُدار كنظام واحد.",
+        en: "I'm a **mechatronics engineer** based in Riyadh. My work sits where mechanical, electrical and control engineering overlap: designing and installing control panels for industrial machines, laying out power distribution for solar PV systems, and building a remote I/O module that lets equipment on different protocols run as one system.",
+        ar: "أنا **مهندس ميكاترونكس** مقيم في الرياض. يقع عملي عند تقاطع الهندسة الميكانيكية والكهربائية وهندسة التحكّم: تصميم وتركيب لوحات التحكّم للآلات الصناعية، ووضع مخططات توزيع الطاقة لأنظمة الطاقة الشمسية، وبناء وحدة إدخال وإخراج بعيدة تتيح لمعدّات تعمل ببروتوكولات مختلفة أن تُدار كنظام واحد.",
       },
       {
-        en: "Today that takes the form of CAD/CAM work: I design stainless steel parts in SolidWorks and AutoCAD, turn drawings into production-ready cutting files, and run them on CNC fiber laser machines — nesting to cut material waste and setting power, speed, focus and assist gas for each sheet thickness. I'm HSE trained, and I care as much about how safely something is built as how well.",
-        ar: "ويأخذ ذلك اليوم شكل عمل CAD/CAM: أصمّم قطع الستانلس ستيل باستخدام SolidWorks وAutoCAD، وأحوّل الرسومات إلى ملفات قص جاهزة للإنتاج، وأشغّلها على ماكينات القص بالفايبر ليزر — مع توزيع القطع لتقليل هدر الخامات وضبط القدرة والسرعة والبؤرة وغاز المساعدة حسب سماكة اللوح. لديّ تدريب في الصحة والسلامة والبيئة، وأهتم بسلامة التنفيذ بقدر اهتمامي بجودته.",
+        en: "Today that takes the form of **CAD/CAM work** at a stainless steel fabrication plant. I installed, commissioned and maintain the plant's 3 kW fiber laser cutting machine, design parts in SolidWorks and AutoCAD, and turn engineering drawings into production-ready DXF/DWG cutting files with optimized nesting and cutting parameters. I'm HSE trained, and I care as much about how safely something is built as how well.",
+        ar: "ويأخذ ذلك اليوم شكل **عمل CAD/CAM** في مصنع لتشكيل الستانلس ستيل. ركّبت ماكينة القص بالفايبر ليزر بقدرة 3 كيلوواط في المصنع وشغّلتها وأتولّى صيانتها، وأصمّم القطع باستخدام SolidWorks وAutoCAD، وأحوّل الرسومات الهندسية إلى ملفات قص DXF/DWG جاهزة للإنتاج مع توزيع محسّن للقطع وضبط دقيق لمعاملات القص. لديّ تدريب في الصحة والسلامة والبيئة، وأهتم بسلامة التنفيذ بقدر اهتمامي بجودته.",
       },
       {
-        en: "The other half of my work is software. I built and deployed my company's WhatsApp customer service bot on the Meta Cloud API, and I run two React Native products backed by TypeScript APIs, Redis and Docker containers on an Ubuntu server I provision, harden and back up myself — including LLM automation in the production pipeline.",
-        ar: "والنصف الآخر من عملي هو البرمجة. طوّرت وأطلقت روبوت محادثة واتساب لخدمة عملاء الشركة عبر واجهة Meta Cloud API، وأدير تطبيقَين بـ React Native تدعمهما واجهات برمجية بلغة TypeScript وقواعد Redis وحاويات Docker على خادم Ubuntu أجهّزه وأؤمّنه وأنسخه احتياطياً بنفسي، مع أتمتة تعتمد على نماذج الذكاء الاصطناعي في بيئة الإنتاج.",
+        en: "The other half of my work is **software**. I built my company's WhatsApp customer service chatbot on Node.js and the WhatsApp Cloud API, and I run three Android apps published on Google Play, backed by TypeScript APIs, Redis and Docker on an Ubuntu server I provision, secure and back up myself.",
+        ar: "والنصف الآخر من عملي هو **البرمجة**. طوّرت روبوت محادثة واتساب لخدمة عملاء الشركة باستخدام Node.js وواجهة WhatsApp Cloud API، وأدير ثلاثة تطبيقات أندرويد منشورة على Google Play، تدعمها واجهات برمجية بلغة TypeScript مع Redis وDocker على خادم Ubuntu أجهّزه وأؤمّنه وأنسخه احتياطياً بنفسي.",
       },
     ],
     facts: [
-      { k: { en: "Based in",  ar: "المقر" },  v: { en: "Riyadh, Saudi Arabia", ar: "الرياض، المملكة العربية السعودية" } },
-      { k: { en: "Education", ar: "التعليم" }, v: { en: "B.Sc. Mechatronics Engineering, Jun 2024", ar: "بكالوريوس هندسة الميكاترونكس، يونيو 2024" } },
-      { k: { en: "Arabic",    ar: "العربية" }, v: { en: "Native", ar: "اللغة الأم" } },
-      { k: { en: "English",   ar: "الإنجليزية" }, v: { en: "Professional working proficiency (C1)", ar: "مستوى مهني متقدم (C1)" } },
+      { k: { en: "Based in",  ar: "المقر" },      v: { en: "Riyadh, Saudi Arabia", ar: "الرياض، المملكة العربية السعودية" } },
+      { k: { en: "Education", ar: "التعليم" },    v: { en: "B.Sc. Mechatronics Engineering, Sana'a University, Jun 2024", ar: "بكالوريوس هندسة الميكاترونكس، جامعة صنعاء، يونيو 2024" } },
+      { k: { en: "Arabic",    ar: "العربية" },    v: { en: "Native", ar: "اللغة الأم" } },
+      { k: { en: "English",   ar: "الإنجليزية" }, v: { en: "Professional working proficiency (C1)", ar: "مستوى مهني متقدّم (C1)" } },
     ],
   },
 
-  /* ---------- 5. SKILLS ----------
-     The CV skills list, split by its own headings. No ratings.
-  --------------------------------- */
+  /* ---------- 5. SKILLS ---------- */
   skills: [
     {
-      group: { en: "Automation & Control", ar: "الأتمتة والتحكم" },
+      group: { en: "Automation & Control", ar: "الأتمتة والتحكّم" },
       items: [
-        { en: "PLC programming",     ar: "برمجة المتحكمات PLC" },
-        { en: "Control panels",      ar: "لوحات التحكم" },
-        { en: "Classic control",     ar: "التحكم الكلاسيكي" },
+        { en: "Industrial control panels", ar: "لوحات التحكّم الصناعية" },
+        { en: "Classic control circuits",  ar: "دوائر التحكّم الكلاسيكي" },
         "Modbus", "Profibus", "EtherNet/IP",
+        { en: "PLC programming", ar: "برمجة المتحكّمات PLC" },
+        "Siemens", "Allen-Bradley", "Schneider Electric",
       ],
+      note: { en: "PLC work from university coursework and the graduation project.",
+              ar: "خبرة PLC من المقررات الجامعية ومشروع التخرج." },
     },
     {
-      group: { en: "Electrical & Energy", ar: "الكهرباء والطاقة" },
+      group: "CAD/CAM",
       items: [
-        { en: "Solar PV systems",    ar: "أنظمة الطاقة الشمسية" },
-        { en: "Power distribution",  ar: "توزيع الطاقة" },
-        { en: "Troubleshooting",     ar: "تشخيص الأعطال" },
-        { en: "Maintenance",         ar: "الصيانة" },
-        { en: "HSE",                 ar: "الصحة والسلامة" },
-      ],
-    },
-    {
-      group: { en: "CAD/CAM", ar: "التصميم والتصنيع" },
-      items: [
-        "SolidWorks", "AutoCAD", "CypCut", "CypNest",
-        { en: "3D modeling",   ar: "نمذجة ثلاثية الأبعاد" },
+        "SolidWorks",
+        { en: "3D modeling",   ar: "النمذجة ثلاثية الأبعاد" },
         { en: "Sheet metal",   ar: "الصاج المعدني" },
-        { en: "Flat patterns", ar: "الفرد" },
-        "DXF / DWG",
+        { en: "Flat patterns", ar: "فرد الصاج" },
+        "AutoCAD",
+        { en: "2D drafting",   ar: "الرسم ثنائي الأبعاد" },
+        "DXF / DWG", "CypCut", "CypNest",
+        { en: "Shop drawings", ar: "الرسومات التنفيذية" },
       ],
     },
     {
       group: { en: "Manufacturing", ar: "التصنيع" },
       items: [
-        { en: "CNC fiber laser",     ar: "القص بالفايبر ليزر" },
-        { en: "Nesting",             ar: "توزيع القطع" },
-        { en: "Cutting parameters",  ar: "ضبط معاملات القص" },
-        { en: "Stainless steel",     ar: "الستانلس ستيل" },
-        { en: "Shop drawings",       ar: "الرسومات التنفيذية" },
+        { en: "CNC fiber laser cutting",                 ar: "القص بالفايبر ليزر CNC" },
+        { en: "Machine installation & commissioning",    ar: "تركيب الماكينات وتشغيلها" },
+        { en: "Nesting optimization",                    ar: "تحسين توزيع القطع (Nesting)" },
+        { en: "Laser parameters (power, speed, focus, assist gas)", ar: "معاملات الليزر (القدرة، السرعة، البؤرة، غاز المساعدة)" },
+        { en: "Stainless steel fabrication",             ar: "تشكيل الستانلس ستيل" },
+        { en: "Sheet metal design for bending",          ar: "تصميم الصاج للثني" },
       ],
     },
     {
-      group: { en: "Software", ar: "البرمجيات" },
+      group: { en: "Electrical & Energy", ar: "الكهرباء والطاقة" },
       items: [
-        "TypeScript", "JavaScript", "Python", "C", "C++",
-        "React Native", "Expo", "Node.js", "Express", "Redis",
+        { en: "Solar PV design & installation", ar: "تصميم وتركيب أنظمة الطاقة الشمسية" },
+        { en: "Power distribution layouts",     ar: "مخططات توزيع الطاقة" },
+        { en: "Electrical troubleshooting",     ar: "تشخيص الأعطال الكهربائية" },
+        { en: "Maintenance",                    ar: "الصيانة" },
+        { en: "HSE",                            ar: "الصحة والسلامة والبيئة (HSE)" },
+      ],
+    },
+    {
+      group: { en: "Software & AI Automation", ar: "البرمجيات والأتمتة بالذكاء الاصطناعي" },
+      items: [
+        "JavaScript", "TypeScript", "Python", "C", "C++", "Node.js", "React Native",
         { en: "REST APIs", ar: "واجهات REST" },
-        "i18n / RTL",
+        "Redis", "Docker",
+        { en: "Linux server administration", ar: "إدارة خوادم Linux" },
+        "WhatsApp Cloud API (Meta)",
+        { en: "LLM integration", ar: "دمج نماذج اللغة الكبيرة (LLM)" },
       ],
     },
     {
-      group: { en: "DevOps", ar: "البنية التحتية" },
-      items: [
-        "Linux", "Docker", "Caddy", "Cloudflare",
-        { en: "Firewalls",  ar: "جدران الحماية" },
-        { en: "Backups",    ar: "النسخ الاحتياطي" },
-        { en: "Monitoring", ar: "المراقبة" },
-      ],
-    },
-    {
-      group: { en: "AI & Automation", ar: "الذكاء الاصطناعي والأتمتة" },
-      items: [
-        { en: "LLM integration",  ar: "دمج نماذج اللغة" },
-        { en: "Agentic tooling",  ar: "أدوات الوكلاء الأذكياء" },
-        { en: "Prompt design",    ar: "هندسة الأوامر" },
-        "WhatsApp Cloud API",
-        { en: "Content pipelines", ar: "أتمتة المحتوى" },
-      ],
-    },
-    {
-      group: { en: "Tools", ar: "البرامج" },
-      items: ["MATLAB", "Proteus", "Multisim", "Packet Tracer", "VS Code", "MS Office"],
+      group: { en: "Engineering Tools", ar: "البرامج الهندسية" },
+      items: ["MATLAB", "Proteus", "Multisim", "Cisco Packet Tracer", "Microsoft Office (Word, Excel, PowerPoint)"],
     },
     {
       group: { en: "Soft Skills", ar: "المهارات الشخصية" },
       items: [
-        { en: "Problem solving", ar: "حل المشكلات" },
-        { en: "Teamwork",        ar: "العمل الجماعي" },
-        { en: "Communication",   ar: "التواصل" },
-        { en: "Time management", ar: "إدارة الوقت" },
-        { en: "Adaptability",    ar: "القدرة على التكيف" },
+        { en: "Problem solving",          ar: "حل المشكلات" },
+        { en: "Communication & teamwork", ar: "التواصل والعمل الجماعي" },
+        { en: "Time management",          ar: "إدارة الوقت" },
+        { en: "Adaptability",             ar: "القدرة على التكيّف" },
       ],
     },
   ],
 
-  /* ---------- 6. EXPERIENCE TIMELINE ---------- */
+  /* ---------- 6. EXPERIENCE — the circuit timeline ----------
+     Newest first. edu: true marks the degree, drawn as its own node.
+     files: certificate buttons that open in the in-page viewer.
+  ------------------------------------------------------------ */
   experience: [
     {
       role:     { en: "CAD/CAM Engineer", ar: "مهندس CAD/CAM" },
@@ -171,20 +163,22 @@ window.CONTENT = {
       period:   { en: "Dec 2025 – Present", ar: "ديسمبر 2025 – حتى الآن" },
       location: { en: "Riyadh, Saudi Arabia", ar: "الرياض، المملكة العربية السعودية" },
       points: [
+        { en: "Installed and commissioned the plant's HSG 3 kW CNC fiber laser cutting machine, and carry out its regular maintenance.",
+          ar: "تركيب وتشغيل ماكينة القص بالفايبر ليزر CNC من HSG بقدرة 3 كيلوواط في المصنع، والقيام بصيانتها الدورية." },
         { en: "Design stainless steel parts and products in SolidWorks and AutoCAD, including 3D models, sheet metal flat patterns for bending, and shop drawings.",
           ar: "تصميم قطع ومنتجات الستانلس ستيل باستخدام SolidWorks وAutoCAD، بما في ذلك النماذج ثلاثية الأبعاد وفرد الصاج (Flat Pattern) للثني والرسومات التنفيذية." },
         { en: "Convert customer and engineering drawings into production-ready 2D DXF/DWG cutting files for CNC fiber laser cutting machines.",
-          ar: "تحويل رسومات العملاء والرسومات الهندسية إلى ملفات قص ثنائية الأبعاد (DXF/DWG) جاهزة للإنتاج على ماكينات القص بالليزر الفايبر CNC." },
+          ar: "تحويل رسومات العملاء والرسومات الهندسية إلى ملفات قص ثنائية الأبعاد (DXF/DWG) جاهزة للإنتاج على ماكينات القص بالفايبر ليزر CNC." },
         { en: "Nest parts on stainless steel sheets using CypNest to maximize material utilization and reduce scrap.",
           ar: "توزيع القطع على ألواح الستانلس ستيل (Nesting) باستخدام CypNest لرفع كفاءة استغلال الخامات وتقليل الهدر." },
         { en: "Program and run cutting jobs in CypCut, setting laser power, cutting speed, focus position and assist gas for each sheet thickness.",
           ar: "برمجة وتشغيل أوامر القص عبر CypCut، وضبط قدرة الليزر وسرعة القص وموضع البؤرة وغاز المساعدة حسب سماكة اللوح." },
         { en: "Coordinate with machine operators and the production team to deliver orders accurately and on schedule.",
-          ar: "التنسيق مع مشغلي الماكينات وفريق الإنتاج لتنفيذ الطلبات بدقة وفي الوقت المحدد." },
-        { en: "Built and deployed the company's WhatsApp customer service bot on Node.js and the Meta Cloud API — routing orders to sales management and complaints to management automatically, and giving customers instant access to branch and workshop locations nationwide, branch ratings and company contacts.",
-          ar: "تطوير وإطلاق روبوت محادثة واتساب لخدمة عملاء الشركة باستخدام Node.js وواجهة Meta Cloud API — يوجّه الطلبات إلى إدارة المبيعات والشكاوى إلى الإدارة تلقائياً، ويزوّد العملاء فوراً بمواقع الفروع والورش في مختلف أنحاء المملكة وتقييم كل فرع وبيانات التواصل مع الشركة." },
+          ar: "التنسيق مع مشغّلي الماكينات وفريق الإنتاج لتنفيذ الطلبات بدقة وفي الوقت المحدد." },
+        { en: "Developed and deployed the company's WhatsApp customer service chatbot (Node.js, WhatsApp Cloud API) that routes orders to sales management and complaints to management, and gives customers instant access to branch and workshop locations, branch ratings and company contacts.",
+          ar: "تطوير وإطلاق روبوت محادثة واتساب لخدمة عملاء الشركة (Node.js وWhatsApp Cloud API) يوجّه الطلبات إلى إدارة المبيعات والشكاوى إلى الإدارة، ويتيح للعملاء الوصول الفوري إلى مواقع الفروع والورش وتقييمات الفروع وبيانات التواصل مع الشركة." },
       ],
-      tags: ["SolidWorks", "AutoCAD", "CypCut", "CypNest", "CNC Laser", "Node.js", "WhatsApp API"],
+      tags: [{ en: "HSG 3 kW fiber laser", ar: "فايبر ليزر HSG بقدرة 3 كيلوواط" }, "SolidWorks", "AutoCAD", "CypCut", "CypNest", "Node.js", "WhatsApp Cloud API"],
     },
     {
       role:     { en: "Mechatronics Engineer", ar: "مهندس ميكاترونكس" },
@@ -195,13 +189,18 @@ window.CONTENT = {
         { en: "Designed power distribution layouts for residential and commercial solar PV systems.",
           ar: "تصميم مخططات توزيع الطاقة لأنظمة الطاقة الشمسية السكنية والتجارية." },
         { en: "Designed and installed classic control systems and control panels for industrial machines.",
-          ar: "تصميم وتركيب أنظمة ولوحات التحكم الكلاسيكي للآلات الصناعية." },
+          ar: "تصميم وتركيب أنظمة ولوحات التحكّم الكلاسيكي للآلات الصناعية." },
         { en: "Coordinated with technicians on site during mounting, wiring, installation and maintenance.",
           ar: "التنسيق مع الفنيين في الموقع أثناء التثبيت والتوصيل والتركيب والصيانة." },
         { en: "Performed safety inspections and installation quality assessments to ensure compliance and reliable system performance.",
           ar: "إجراء فحوصات السلامة وتقييم جودة التركيبات لضمان المطابقة وكفاءة أداء الأنظمة." },
       ],
-      tags: ["Solar PV", "Control Panels", "Industrial Automation", "HSE"],
+      tags: [
+        { en: "Solar PV", ar: "الطاقة الشمسية" },
+        { en: "Control panels", ar: "لوحات التحكّم" },
+        { en: "Industrial automation", ar: "الأتمتة الصناعية" },
+        "HSE",
+      ],
     },
     {
       role:     { en: "Mechanical Engineering Trainee", ar: "متدرب هندسة ميكانيكية" },
@@ -212,13 +211,25 @@ window.CONTENT = {
         { en: "Applied mechanical engineering principles to vehicle maintenance and repair.",
           ar: "تطبيق مبادئ الهندسة الميكانيكية في صيانة وإصلاح المركبات." },
         { en: "Performed technical troubleshooting and diagnosis of mechanical faults.",
-          ar: "تنفيذ أعمال الصيانة التشخيصية وحل الأعطال الميكانيكية." },
+          ar: "تنفيذ أعمال التشخيص الفني وحل الأعطال الميكانيكية." },
       ],
-      tags: ["Mechanical", "Diagnostics"],
+      tags: [{ en: "Mechanical", ar: "ميكانيكا" }, { en: "Diagnostics", ar: "التشخيص" }],
       files: [
         { label: { en: "Training certificate", ar: "شهادة التدريب" },
           file: "assets/certificates/ueaco-training.jpg", type: "image" },
       ],
+    },
+    {
+      edu:      true,
+      role:     { en: "B.Sc. Mechatronics Engineering", ar: "بكالوريوس هندسة الميكاترونكس" },
+      company:  { en: "Sana'a University", ar: "جامعة صنعاء" },
+      period:   { en: "Jun 2024", ar: "يونيو 2024" },
+      location: { en: "Sana'a, Yemen", ar: "صنعاء، اليمن" },
+      points: [
+        { en: "Graduation project: Remote I/O Module (RIOM) and protocol converter for Modbus, Profibus and EtherNet/IP.",
+          ar: "مشروع التخرج: وحدة إدخال وإخراج بعيدة (RIOM) ومحوّل بروتوكولات لـ Modbus وProfibus وEtherNet/IP." },
+      ],
+      tags: [],
     },
     {
       role:     { en: "Electrical Technician", ar: "فني كهربائي" },
@@ -229,266 +240,196 @@ window.CONTENT = {
         { en: "Installed and commissioned solar power systems for customers.",
           ar: "تركيب وتشغيل أنظمة الطاقة الشمسية للعملاء." },
         { en: "Installed and maintained electrical systems and control panels.",
-          ar: "تركيب وصيانة الأنظمة الكهربائية ولوحات التحكم." },
+          ar: "تركيب وصيانة الأنظمة الكهربائية ولوحات التحكّم." },
         { en: "Performed maintenance and troubleshooting of electrical equipment.",
           ar: "صيانة الأجهزة الكهربائية وتشخيص أعطالها." },
       ],
-      tags: ["Solar Energy", "Electrical", "Maintenance"],
+      tags: [{ en: "Solar energy", ar: "الطاقة الشمسية" }, { en: "Electrical", ar: "الكهرباء" }, { en: "Maintenance", ar: "الصيانة" }],
     },
   ],
 
-  /* ---------- 7. EDUCATION & CERTIFICATIONS ---------- */
-  education: [
+  /* ---------- 7. EDUCATION & CERTIFICATIONS ----------
+     degree      : the wide card at the top
+     certificates: the cards below it
+     files[].lang: "en" | "ar" → offer that file only in that language
+  ------------------------------------------------------------ */
+  degree: {
+    title: { en: "Bachelor of Science in Mechatronics Engineering", ar: "بكالوريوس العلوم في هندسة الميكاترونكس" },
+    meta:  { en: "Sana'a University · Sana'a, Yemen · Jun 2024", ar: "جامعة صنعاء · صنعاء، اليمن · يونيو 2024" },
+    highlights: [
+      { en: "Final grade: 76.47%", ar: "التقدير النهائي: 76.47%" },
+      { en: "Program taught in English", ar: "البرنامج يُدرَّس باللغة الإنجليزية" },
+      { en: "Graduation project: RIOM & protocol converter", ar: "مشروع التخرج: وحدة RIOM ومحوّل البروتوكولات" },
+    ],
+    files: [
+      { label: { en: "Taught in English", ar: "إفادة الدراسة بالإنجليزية" },
+        file: "assets/certificates/medium-of-instruction-english.pdf", type: "pdf" },
+      { label: { en: "Graduation project report", ar: "تقرير مشروع التخرج" },
+        file: "assets/certificates/riom-graduation-project.pdf", type: "pdf" },
+    ],
+  },
+  certificates: [
     {
-      degree:      { en: "B.Sc. Mechatronics Engineering", ar: "بكالوريوس هندسة الميكاترونكس" },
-      institution: { en: "Sana'a University, Sana'a, Yemen", ar: "جامعة صنعاء، صنعاء، اليمن" },
-      period:      { en: "Jun 2024", ar: "يونيو 2024" },
-      note:        { en: "Graduation project: a remote I/O module with a Modbus / Profibus / EtherNet-IP protocol converter.",
-                     ar: "مشروع التخرج: وحدة إدخال وإخراج بعيدة مع محوّل بروتوكولات Modbus وProfibus وEtherNet/IP." },
-      files: [
-        { label: { en: "Taught in English", ar: "إفادة الدراسة بالإنجليزية" },
-          file: "assets/certificates/medium-of-instruction-english.pdf", type: "pdf" },
-        { label: { en: "Graduation project report", ar: "تقرير مشروع التخرج" },
-          file: "assets/certificates/riom-graduation-project.pdf", type: "pdf" },
-      ],
+      title: { en: "HSE Engineering Specialization", ar: "تخصص هندسة الصحة والسلامة والبيئة (HSE)" },
+      meta:  "Coursera · 2025",
+      files: [{ label: { en: "Certificate", ar: "الشهادة" }, file: "assets/certificates/hse-engineering.pdf", type: "pdf" }],
     },
     {
-      degree:      { en: "HSE Engineering Specialization", ar: "تخصص هندسة الصحة والسلامة والبيئة (HSE)" },
-      institution: "",
-      period:      "2025",
-      note:        "",
-      files: [
-        { label: { en: "Certificate", ar: "الشهادة" },
-          file: "assets/certificates/hse-engineering.pdf", type: "pdf" },
-      ],
-    },
-    {
-      degree:      { en: "Workplace Safety and Health Diploma", ar: "دبلوم الصحة والسلامة المهنية" },
-      institution: "",
-      period:      "2025",
-      note:        "",
+      title: { en: "Workplace Safety and Health Diploma", ar: "دبلوم الصحة والسلامة المهنية" },
+      meta:  "2025",
       files: [],
     },
     {
-      degree:      { en: "Project Management Course", ar: "دورة إدارة المشاريع" },
-      institution: "PBT",
-      period:      "2025",
-      note:        "",
+      title: { en: "Project Management Course", ar: "دورة إدارة المشاريع" },
+      meta:  "PBT · 2025",
       files: [
-        { label: { en: "Certificate", ar: "الشهادة" },
-          file: "assets/certificates/project-management-en.pdf", type: "pdf", lang: "en" },
-        { label: { en: "Certificate", ar: "الشهادة" },
-          file: "assets/certificates/project-management-ar.pdf", type: "pdf", lang: "ar" },
+        { label: { en: "Certificate", ar: "الشهادة" }, file: "assets/certificates/project-management-en.pdf", type: "pdf", lang: "en" },
+        { label: { en: "Certificate", ar: "الشهادة" }, file: "assets/certificates/project-management-ar.pdf", type: "pdf", lang: "ar" },
       ],
     },
     {
-      degree:      { en: "English Language Diploma", ar: "دبلوم اللغة الإنجليزية" },
-      institution: "PBT",
-      period:      "2025",
-      note:        "",
+      title: { en: "English Language Diploma", ar: "دبلوم اللغة الإنجليزية" },
+      meta:  "PBT · 2025",
+      files: [{ label: { en: "Certificate", ar: "الشهادة" }, file: "assets/certificates/english-language-diploma.pdf", type: "pdf" }],
+    },
+    {
+      title: { en: "Microsoft Excel", ar: "مايكروسوفت إكسل" },
+      meta:  "2025",
       files: [
-        { label: { en: "Certificate", ar: "الشهادة" },
-          file: "assets/certificates/english-language-diploma.pdf", type: "pdf" },
+        { label: { en: "Certificate", ar: "الشهادة" }, file: "assets/certificates/ms-excel-en.pdf", type: "pdf", lang: "en" },
+        { label: { en: "Certificate", ar: "الشهادة" }, file: "assets/certificates/ms-excel-ar.pdf", type: "pdf", lang: "ar" },
       ],
     },
     {
-      degree:      { en: "International Computer Driving Licence (ICDL)", ar: "الرخصة الدولية لقيادة الحاسب الآلي (ICDL)" },
-      institution: { en: "Sana'a University", ar: "جامعة صنعاء" },
-      period:      "2024",
-      note:        "",
-      files: [
-        { label: { en: "Certificate", ar: "الشهادة" },
-          file: "assets/certificates/icdl.jpg", type: "image" },
-      ],
+      title: { en: "International Computer Driving Licence (ICDL)", ar: "الرخصة الدولية لقيادة الحاسب الآلي (ICDL)" },
+      meta:  { en: "Sana'a University · 2024", ar: "جامعة صنعاء · 2024" },
+      files: [{ label: { en: "Certificate", ar: "الشهادة" }, file: "assets/certificates/icdl.jpg", type: "image" }],
     },
     {
-      degree:      { en: "Microsoft Excel", ar: "مايكروسوفت إكسل" },
-      institution: "",
-      period:      "2025",
-      note:        "",
-      files: [
-        { label: { en: "Certificate", ar: "الشهادة" },
-          file: "assets/certificates/ms-excel-en.pdf", type: "pdf", lang: "en" },
-        { label: { en: "Certificate", ar: "الشهادة" },
-          file: "assets/certificates/ms-excel-ar.pdf", type: "pdf", lang: "ar" },
-      ],
-    },
-    {
-      degree:      { en: "First Aid Course", ar: "دورة الإسعافات الأولية" },
-      institution: "",
-      period:      "",
-      note:        "",
-      files: [
-        { label: { en: "Certificate", ar: "الشهادة" },
-          file: "assets/certificates/first-aid.jpg", type: "image" },
-      ],
+      title: { en: "First Aid Course", ar: "دورة الإسعافات الأولية" },
+      meta:  "",
+      files: [{ label: { en: "Certificate", ar: "الشهادة" }, file: "assets/certificates/first-aid.jpg", type: "image" }],
     },
   ],
 
   /* ---------- 8. PROJECTS ----------
-     subtitle : the short status line under the title
-     lead     : one or two sentences, always visible
-     points   : supporting detail, revealed by "Read more"
-     image    : drop a screenshot in assets/img/ and put its path here
+     cat   : automation | apps | devops   (the filter buttons)
+     icon  : chip | ball | chart | film | server  (used when there is no image)
+     img   : base name of the card photo in assets/projects/ — needs four files:
+             <img>.webp and <img>.png (1200x675), <img>-640.webp and <img>-640.jpg (phones)
+     alt   : what the photo shows, for screen readers
+     play  : Google Play link, shown as a button
   ---------------------------------- */
+  filters: [
+    { key: "all",        label: { en: "All",        ar: "الكل" } },
+    { key: "automation", label: { en: "Automation", ar: "الأتمتة" } },
+    { key: "apps",       label: { en: "Apps",       ar: "التطبيقات" } },
+    { key: "devops",     label: { en: "DevOps",     ar: "DevOps" } },
+  ],
   projects: [
     {
-      title:    { en: "Remote I/O Module & Protocol Converter", ar: "وحدة الإدخال والإخراج البعيدة ومحوّل البروتوكولات" },
-      subtitle: { en: "Graduation project · 2024", ar: "مشروع التخرج · 2024" },
-      lead: {
-        en: "A device that lets industrial machines speaking different control protocols work as one system, and be watched and operated from somewhere else entirely.",
-        ar: "جهاز يتيح للآلات الصناعية التي تتحدّث ببروتوكولات تحكّم مختلفة أن تعمل كنظام واحد، وأن تُراقَب وتُشغَّل من مكان آخر تماماً.",
-      },
+      cat: "automation", icon: "chip", badge: "2024",
+      title: { en: "Remote I/O Module (RIOM) & Protocol Converter", ar: "وحدة الإدخال والإخراج البعيدة (RIOM) ومحوّل البروتوكولات" },
+      kind:  { en: "Graduation project · 2024", ar: "مشروع التخرج · 2024" },
       points: [
-        { en: "Bridges Modbus, Profibus and EtherNet/IP, so equipment from different vendors shares one control system.",
-          ar: "يربط بين Modbus وProfibus وEtherNet/IP، بحيث تشترك معدّات من مورّدين مختلفين في نظام تحكّم واحد." },
-        { en: "Lets an automation line be monitored and controlled remotely instead of only on the factory floor.",
-          ar: "يسمح بمراقبة خط الأتمتة والتحكّم به عن بُعد بدلاً من الاقتصار على صالة الإنتاج." },
+        { en: "Designed and developed a remote I/O module with a protocol conversion system supporting Modbus, Profibus and EtherNet/IP, to integrate industrial automation systems and enable remote monitoring and control.",
+          ar: "تصميم وتطوير وحدة إدخال وإخراج بعيدة مع نظام لتحويل البروتوكولات يدعم Modbus وProfibus وEtherNet/IP، لربط أنظمة الأتمتة الصناعية وإتاحة المراقبة والتحكّم عن بُعد." },
       ],
-      tags:  ["Modbus", "Profibus", "EtherNet/IP", "Industrial Automation", "Embedded"],
-      image: "",
-      links: [],
+      tags: ["Modbus", "Profibus", "EtherNet/IP", { en: "Industrial automation", ar: "الأتمتة الصناعية" }, { en: "Embedded", ar: "الأنظمة المدمجة" }],
       files: [
         { label: { en: "Full project report", ar: "تقرير المشروع الكامل" },
           file: "assets/certificates/riom-graduation-project.pdf", type: "pdf" },
       ],
-      featured: false,
     },
     {
-      title:    { en: "Self-Managed Production Server", ar: "خادم إنتاج ذاتي الإدارة" },
-      subtitle: { en: "Personal infrastructure · both apps", ar: "بنية تحتية شخصية · للتطبيقَين" },
-      lead: {
-        en: "The infrastructure keeping both apps online: a server I provision, secure, monitor and back up myself, so the products stay available at a cost that does not move with usage.",
-        ar: "البنية التحتية التي تُبقي التطبيقَين يعملان: خادم أجهّزه وأؤمّنه وأراقبه وأنسخه احتياطياً بنفسي، لتبقى المنتجات متاحة بتكلفة ثابتة لا تتغيّر مع حجم الاستخدام.",
-      },
+      cat: "apps", icon: "ball", badge: "Google Play", img: "golazo",
+      alt:   { en: "GOLAZO! app screens: live scores and a match timeline", ar: "شاشات تطبيق GOLAZO!: النتائج المباشرة والجدول الزمني للمباراة" },
+      title: { en: "GOLAZO! — Live Football Scores App", ar: "‏GOLAZO!‎ — تطبيق نتائج كرة القدم المباشرة" },
+      kind:  { en: "Live on Google Play", ar: "منشور على Google Play" },
+      play:  "https://play.google.com/store/apps/details?id=com.golazo.wc2026",
       points: [
-        { en: "Runs both apps behind automatic HTTPS, with nightly offsite backups.",
-          ar: "يشغّل التطبيقَين خلف HTTPS تلقائي، مع نسخ احتياطي ليلي خارجي." },
-        { en: "Replaced usage-priced hosting with a fixed monthly cost, with no downtime during the move.",
-          ar: "استبدل الاستضافة المحاسَبة على الاستخدام بتكلفة شهرية ثابتة، دون أي انقطاع أثناء النقل." },
+        { en: "Android app for live football scores, match data and league standings across 90+ competitions, with regular releases on Google Play.",
+          ar: "تطبيق أندرويد لنتائج كرة القدم المباشرة وبيانات المباريات وجداول ترتيب الدوريات في أكثر من 90 بطولة، مع إصدارات منتظمة على Google Play." },
+        { en: "Built with React Native (Expo) and a TypeScript/Express API with Redis, hosted on a self-managed server.",
+          ar: "مبني بـ React Native (Expo) وواجهة برمجية بـ TypeScript/Express مع Redis، ومستضاف على خادم أديره بنفسي." },
       ],
-      tags:  ["Docker", "Ubuntu", "Caddy", "Cloudflare", "DevOps", "AI Tooling"],
-      image: "",
-      links: [],
-      featured: false,
+      tags: ["React Native", "Expo", "TypeScript", "Express", "Redis"],
     },
     {
-      title:    { en: "Golazo! — Live Football Scores", ar: "‎Golazo! — نتائج المباريات المباشرة" },
-      subtitle: { en: "Freelance · live on Google Play", ar: "مشروع عمل حر · منشور على Google Play" },
-      lead: {
-        en: "An Android app for football fans: live scores as the goals go in, match detail while the game is on, and league tables that update with every result.",
-        ar: "تطبيق أندرويد لمحبي كرة القدم: نتائج مباشرة لحظة تسجيل الأهداف، وتفاصيل المباراة أثناء إقامتها، وجداول ترتيب تتحدّث مع كل نتيجة.",
-      },
+      cat: "apps", icon: "chart", badge: "Google Play", img: "trading-index",
+      alt:   { en: "Trading Index app screens: next high-impact event and the economic calendar", ar: "شاشات تطبيق Trading Index: الحدث القادم الأعلى تأثيراً والتقويم الاقتصادي" },
+      title: { en: "Trading Index — Economic Calendar App", ar: "‏Trading Index — تطبيق التقويم الاقتصادي" },
+      kind:  { en: "Live on Google Play", ar: "منشور على Google Play" },
+      play:  "https://play.google.com/store/apps/details?id=com.tradingindex.app",
       points: [
-        { en: "Follow matches minute by minute and see results the moment they change.",
-          ar: "تابع المباريات دقيقة بدقيقة، وشاهد النتائج لحظة تغيّرها." },
-        { en: "Browse fixtures, match data and full league standings across competitions.",
-          ar: "تصفّح المباريات وبياناتها وجداول ترتيب الدوريات عبر البطولات المختلفة." },
-        { en: "Free on Google Play, kept current through seven releases.",
-          ar: "مجاني على Google Play، ويُحدَّث باستمرار عبر سبعة إصدارات." },
+        { en: "Android app for crypto traders that ranks upcoming economic events by expected market impact and sends push notifications before they happen, in nine languages including Arabic (right-to-left).",
+          ar: "تطبيق أندرويد لمتداولي العملات الرقمية يرتّب الأحداث الاقتصادية القادمة حسب تأثيرها المتوقّع على السوق ويرسل إشعارات قبل وقوعها، بتسع لغات منها العربية (من اليمين إلى اليسار)." },
+        { en: "Built with React Native, TypeScript and Redis, with LLM-based summarization and translation in the content pipeline.",
+          ar: "مبني بـ React Native وTypeScript وRedis، مع تلخيص وترجمة بنماذج اللغة الكبيرة (LLM) ضمن مسار معالجة المحتوى." },
       ],
-      tags:  ["React Native", "Expo", "TypeScript", "Express", "Redis", "DevOps"],
-      image: "assets/projects/golazo.png",
-      links: [{ label: "Google Play", url: "https://play.google.com/store/apps/details?id=com.golazo.wc2026" }],
-      featured: false,
+      tags: ["React Native", "TypeScript", "Redis", "LLM", "i18n / RTL"],
     },
     {
-      title:    { en: "Trading Index — Economic Calendar", ar: "‎Trading Index — التقويم الاقتصادي" },
-      subtitle: { en: "Freelance · release-ready", ar: "مشروع عمل حر · جاهز للنشر" },
-      lead: {
-        en: "An economic calendar built for crypto traders: which events are coming, how hard they are likely to hit the market, and a notification before they land.",
-        ar: "تقويم اقتصادي مُعدّ لمتداولي العملات الرقمية: ما الأحداث القادمة، ومدى تأثيرها المتوقّع على السوق، وإشعار قبل وقوعها.",
-      },
+      cat: "apps", icon: "film", badge: "Google Play", img: "brieflix",
+      alt:   { en: "Brieflix app screens: trending titles and a release-day reminder", ar: "شاشات تطبيق Brieflix: العناوين الرائجة وتذكير بيوم الإصدار" },
+      title: { en: "Brieflix — Movie & TV Release App", ar: "‏Brieflix — تطبيق إصدارات الأفلام والمسلسلات" },
+      kind:  { en: "Live on Google Play", ar: "منشور على Google Play" },
+      play:  "https://play.google.com/store/apps/details?id=com.brieflix.app",
       points: [
-        { en: "See upcoming economic events ranked by the impact they are expected to have.",
-          ar: "اطّلع على الأحداث الاقتصادية القادمة مرتّبة حسب التأثير المتوقّع." },
-        { en: "Get a push notification ahead of the events that move your positions.",
-          ar: "احصل على إشعار فوري قبل الأحداث التي تؤثّر على مراكزك." },
-        { en: "Read it in English, Arabic or Spanish, with the layout adapting to each.",
-          ar: "استخدمه بالإنجليزية أو العربية أو الإسبانية، مع تكيّف التصميم مع كل لغة." },
+        { en: "Android app that keeps users up to date on movie and TV releases, in English, Arabic and Spanish.",
+          ar: "تطبيق أندرويد يُبقي المستخدمين على اطّلاع بإصدارات الأفلام والمسلسلات، بالإنجليزية والعربية والإسبانية." },
+        { en: "Built with React Native (Expo) and a Node.js/Express API with Redis caching, plus an automated pipeline that publishes trailer clips to social media.",
+          ar: "مبني بـ React Native (Expo) وواجهة برمجية بـ Node.js/Express مع تخزين مؤقت عبر Redis، إضافة إلى مسار آلي ينشر مقاطع الإعلانات الترويجية على وسائل التواصل الاجتماعي." },
       ],
-      tags:  ["React Native", "TypeScript", "Redis", "LLM", "i18n / RTL", "Firebase"],
-      image: "assets/projects/trading-index.png",
-      links: [],
-      featured: false,
+      tags: ["React Native", "Expo", "Node.js", "Express", "Redis"],
+    },
+    {
+      cat: "devops", icon: "server", badge: { en: "Infrastructure", ar: "بنية تحتية" },
+      title: { en: "Self-Managed Production Server & DevOps", ar: "خادم إنتاج ذاتي الإدارة وDevOps" },
+      kind:  { en: "Runs all three apps", ar: "يشغّل التطبيقات الثلاثة" },
+      points: [
+        { en: "Provisioned and secured an Ubuntu server that runs all three apps in Docker containers, with automatic HTTPS, monitoring and nightly offsite backups.",
+          ar: "تجهيز وتأمين خادم Ubuntu يشغّل التطبيقات الثلاثة في حاويات Docker، مع HTTPS تلقائي ومراقبة ونسخ احتياطي ليلي خارجي." },
+        { en: "Moved the live product from a usage-priced platform to a fixed-cost server with no downtime.",
+          ar: "نقل المنتج العامل من منصة تُحاسَب على الاستخدام إلى خادم بتكلفة ثابتة دون أي انقطاع." },
+      ],
+      tags: ["Ubuntu", "Docker", "HTTPS", { en: "Monitoring", ar: "المراقبة" }, { en: "Backups", ar: "النسخ الاحتياطي" }],
     },
   ],
 
-  /* ---------- 8b. IN DEVELOPMENT ----------
-     Shown with a "Coming soon" badge and no links.
-     Move an entry into `projects` above once it ships.
-  ------------------------------------------ */
-  upcoming: [
-    {
-      title: "Brieflix",
-      subtitle: { en: "In development", ar: "قيد التطوير" },
-      lead: {
-        en: "Currently in development — more detail once it is closer to release.",
-        ar: "قيد التطوير حالياً — التفاصيل عند اقتراب موعد الإطلاق.",
-      },
-      tags:  ["React Native", "TypeScript"],
-      image: "assets/projects/brieflix.png",
-    },
-    {
-      title: "OFQ",
-      subtitle: { en: "In development", ar: "قيد التطوير" },
-      lead: {
-        en: "Currently in development — more detail once it is closer to release.",
-        ar: "قيد التطوير حالياً — التفاصيل عند اقتراب موعد الإطلاق.",
-      },
-      tags:  ["React Native", "TypeScript"],
-      image: "assets/projects/ofq.png",
-    },
-  ],
-
-  /* ---------- 9. DOCUMENTS (CV, certificates, references) ----------
-     Put the actual files in  assets/docs/  then list them here.
-     type: "pdf" files open in an in-page viewer; anything else downloads.
-     primaryFor: "en" | "ar"  → highlighted card + navbar CV button per language
-     lang: "en" | "ar"        → show this card ONLY in that language (optional)
+  /* ---------- 9. DOCUMENTS ----------
+     primaryFor: "en" | "ar" → the CV that the header "CV" button and the hero
+                 "Download CV" button use in that language (its card is listed first)
+     lang: "en" | "ar" → show the card only in that language (optional)
   ------------------------------------------------------------------ */
   documents: [
     {
-      title: { en: "Curriculum Vitae — English", ar: "السيرة الذاتية — الإنجليزية" },
+      title: { en: "Curriculum Vitae — English", ar: "السيرة الذاتية — بالإنجليزية" },
       desc:  { en: "Full CV in English: professional summary, skills, experience, projects, education and certifications.",
-               ar: "السيرة الذاتية كاملة بالإنجليزية: الملخص المهني والمهارات والخبرات والمشاريع والتعليم والشهادات." },
+               ar: "السيرة الذاتية كاملة باللغة الإنجليزية: الملخص المهني والمهارات والخبرات والمشاريع والتعليم والشهادات." },
       file:  "assets/docs/Gehad_Alshabi_CV_EN.pdf",
-      type:  "pdf",
-      icon:  "file-text",
-      lang:  "en",          // shown while the site is in English
       primaryFor: "en",
     },
     {
-      title: { en: "Curriculum Vitae — Arabic", ar: "السيرة الذاتية — العربية" },
-      desc:  { en: "Full CV in Arabic — the same content in the Arabic language version.",
-               ar: "السيرة الذاتية كاملة بالعربية — نفس المحتوى بالنسخة العربية." },
+      title: { en: "Curriculum Vitae — Arabic", ar: "السيرة الذاتية — بالعربية" },
+      desc:  { en: "Full CV in Arabic: the same content as the English edition.",
+               ar: "السيرة الذاتية كاملة باللغة العربية: الملخص المهني والمهارات والخبرات والمشاريع والتعليم والشهادات." },
       file:  "assets/docs/Gehad_Alshabi_CV_AR.pdf",
-      type:  "pdf",
-      icon:  "id",
-      lang:  "ar",          // shown while the site is in Arabic
+      lang:  "ar",          // offered on the Arabic site, next to the English CV
       primaryFor: "ar",
     },
-    // Certificates go here the same way, e.g.:
-    // {
-    //   title: { en: "HSE Engineering Specialization", ar: "تخصص هندسة الصحة والسلامة والبيئة" },
-    //   desc:  { en: "Certificate, 2025.", ar: "شهادة، 2025." },
-    //   file:  "assets/docs/hse-certificate.pdf",
-    //   type:  "pdf",
-    //   icon:  "award",
-    // },
   ],
 
   /* ---------- 10. SEO ---------- */
   seo: {
     siteUrl: "https://gehadalshabi.jeemdev.net",
     title: {
-      en: "Gehad Fatehi Alshabi — Mechatronics & CAD/CAM Engineer | Full-Stack Developer",
-      ar: "جهاد فتحي الشعبي — مهندس ميكاترونكس وCAD/CAM | مطوّر Full-Stack",
+      en: "Gehad Fatehi Alshabi — Mechatronics & CAD/CAM Engineer | Industrial Automation",
+      ar: "جهاد فتحي الشعبي — مهندس ميكاترونكس وCAD/CAM | الأتمتة الصناعية",
     },
     description: {
-      en: "Mechatronics engineer in Riyadh working across automation, control and CAD/CAM — and the software and infrastructure alongside them. CV, projects and contact.",
-      ar: "مهندس ميكاترونكس CAD/CAM | مطوّر Full-Stack & DevOps | وأتمتة بالذكاء الاصطناعي. الرياض، المملكة العربية السعودية. السيرة الذاتية والمشاريع ووسائل التواصل.",
+      en: "Mechatronics & CAD/CAM Engineer in Riyadh. Industrial automation, control panels, CNC fiber laser, SolidWorks and AutoCAD, plus three Android apps on Google Play.",
+      ar: "مهندس ميكاترونكس وCAD/CAM في الرياض. الأتمتة الصناعية ولوحات التحكّم والقص بالفايبر ليزر CNC وSolidWorks وAutoCAD، إضافة إلى ثلاثة تطبيقات أندرويد على Google Play.",
     },
-    ogImage: "assets/img/og.png",
   },
 };

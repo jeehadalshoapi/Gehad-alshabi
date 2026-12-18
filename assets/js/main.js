@@ -1,958 +1,653 @@
 /* ==========================================================
-   jeemdev — main.js
-   Renders the whole page from data/content.js, in either
-   language, and drives the motion layer. No dependencies.
+   jeemdev — main.js (v2)
+   Renders the page from data/content.js in English or Arabic,
+   and drives the motion: the robot arm that assembles on scroll
+   (three.js), the circuit timeline and the particle background.
    ========================================================== */
 (function () {
-  'use strict';
+'use strict';
 
-  var C = window.CONTENT || {};
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var esc = function (s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  };
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C = window.CONTENT || {};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const root = document.documentElement;
 
-  /* ======================================================
-     LANGUAGE
-     ====================================================== */
+/* ======================================================
+   LANGUAGE
+   ====================================================== */
+let lang = root.getAttribute('lang') === 'ar' ? 'ar' : 'en';   // set in <head> before first paint
+const t = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[lang] != null ? v[lang] : (v.en != null ? v.en : '')) : (v == null ? '' : v);
+const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');   // **bold** in the About paragraphs
 
-  var LANGS = ['en', 'ar'];
-  var lang = 'en';
+/* interface strings that are not content */
+const UI = {
+  navAbout:     { en: 'About',      ar: 'نبذة عني' },
+  navSkills:    { en: 'Skills',     ar: 'المهارات' },
+  navExperience:{ en: 'Experience', ar: 'الخبرات' },
+  navProjects:  { en: 'Projects',   ar: 'المشاريع' },
+  navDocuments: { en: 'Documents',  ar: 'المستندات' },
+  navContact:   { en: 'Contact',    ar: 'تواصل معي' },
+  sAbout:       { en: 'About me',         ar: 'نبذة عني' },
+  sSkills:      { en: 'Skills & stack',   ar: 'المهارات والأدوات' },
+  sExperience:  { en: 'Experience',       ar: 'الخبرات العملية' },
+  sProjects:    { en: 'Projects',         ar: 'المشاريع' },
+  sDocuments:   { en: 'CV & documents',   ar: 'السيرة الذاتية والمستندات' },
+  sContact:     { en: 'Get in touch',     ar: 'تواصل معي' },
+  cv:           { en: 'CV',               ar: 'السيرة' },
+  hi:           { en: 'Hi, my name is',   ar: 'مرحباً، أنا' },
+  available:    { en: 'Available for hire', ar: 'متاح للعمل' },
+  seeWork:      { en: 'See my work',      ar: 'شاهد أعمالي' },
+  downloadCv:   { en: 'Download CV',      ar: 'حمّل السيرة الذاتية' },
+  scroll:       { en: 'scroll',           ar: 'مرّر' },
+  expLead:      { en: 'My career as a circuit: each node lights up as you reach it.',
+                  ar: 'مسيرتي المهنية على هيئة دائرة كهربائية: تضيء كل عقدة عند الوصول إليها.' },
+  education:    { en: 'Education & certifications', ar: 'التعليم والشهادات' },
+  docsLead:     { en: 'Everything an employer might ask for, in one place. Open it in the browser or download it.',
+                  ar: 'كل ما قد يطلبه صاحب العمل في مكان واحد. افتحه في المتصفح أو حمّله.' },
+  openCv:       { en: 'Open CV',          ar: 'افتح السيرة الذاتية' },
+  download:     { en: 'Download',         ar: 'تحميل' },
+  newTab:       { en: 'New tab',          ar: 'تبويب جديد' },
+  close:        { en: 'Close',            ar: 'إغلاق' },
+  contactLead:  { en: 'Have a role, a project, or a question? My inbox is open.',
+                  ar: 'لديك وظيفة أو مشروع أو سؤال؟ بريدي مفتوح دائماً.' },
+  fName:        { en: 'Your name',        ar: 'الاسم' },
+  fEmail:       { en: 'Your email',       ar: 'البريد الإلكتروني' },
+  fSubject:     { en: 'Subject',          ar: 'الموضوع' },
+  fMessage:     { en: 'Message',          ar: 'الرسالة' },
+  send:         { en: 'Send message',     ar: 'إرسال الرسالة' },
+  sending:      { en: 'Sending…',         ar: 'جارٍ الإرسال…' },
+  sent:         { en: 'Message sent. I will get back to you soon.', ar: 'تم إرسال الرسالة. سأعود إليك قريباً.' },
+  invalid:      { en: 'Please add your name, a valid email and a message.', ar: 'يرجى إدخال الاسم وبريد إلكتروني صحيح والرسالة.' },
+  failed:       { en: 'Could not send. Email me directly at ', ar: 'تعذّر الإرسال. راسلني مباشرة على ' },
+  mailing:      { en: 'Your email app should open with the message ready.', ar: 'سيُفتح تطبيق البريد والرسالة جاهزة.' },
+  fbTitle:      { en: "Mail app didn't open? Use one of these instead:", ar: 'لم يُفتح تطبيق البريد؟ استخدم أحد هذه الخيارات:' },
+  fbGmail:      { en: 'Open in Gmail',    ar: 'افتح في Gmail' },
+  fbWhats:      { en: 'Send on WhatsApp', ar: 'أرسل عبر واتساب' },
+  fbCopy:       { en: 'Copy message',     ar: 'نسخ الرسالة' },
+  fbCopied:     { en: 'Copied ✓',         ar: 'تم النسخ ✓' },
+  fbAddr:       { en: 'Or email me directly at', ar: 'أو راسلني مباشرة على' },
+  lEmail:       { en: 'Email',            ar: 'البريد الإلكتروني' },
+  lWhats:       { en: 'WhatsApp',         ar: 'واتساب' },
+  lLinkedin:    { en: 'LinkedIn',         ar: 'لينكد إن' },
+  lPlay:        { en: 'Google Play',      ar: 'Google Play' },
+  builtBy:      { en: 'Built from scratch by', ar: 'صُمّم وبُني بالكامل بواسطة' },
+  tech:         { en: 'Plain HTML, CSS & JavaScript, with three.js for the 3D part.',
+                  ar: 'HTML وCSS وJavaScript فقط، مع three.js للجزء ثلاثي الأبعاد.' },
+  credit:       { en: '3D arm: UR5e and 2F-85 gripper meshes from MuJoCo Menagerie, BSD licensed',
+                  ar: 'الذراع ثلاثية الأبعاد: نماذج UR5e والقابض 2F-85 من MuJoCo Menagerie، بترخيص BSD' },
+  licenses:     { en: 'licenses',         ar: 'التراخيص' },
+  theme:        { en: 'Switch theme',     ar: 'تبديل المظهر' },
+  menu:         { en: 'Menu',             ar: 'القائمة' },
+  toTop:        { en: 'Back to top',      ar: 'العودة للأعلى' },
+  filterAria:   { en: 'Filter projects',  ar: 'تصفية المشاريع' },
+  switchTo:     { en: 'العربية',          ar: 'English' },
+  switchAria:   { en: 'التبديل إلى العربية', ar: 'Switch to English' },
+  // 3D stage
+  armAria:      { en: '3D six-axis industrial robot arm that snaps together as you scroll',
+                  ar: 'ذراع روبوت صناعية سداسية المحاور ثلاثية الأبعاد تتجمّع أثناء التمرير' },
+  figTitle:     { en: 'FIG. 01 · 6-AXIS ROBOT ARM ASSEMBLY', ar: 'الشكل 01 · تجميع ذراع روبوت سداسية المحاور' },
+  toAssemble:   { en: 'Scroll to assemble', ar: 'مرّر لتجميع الذراع' },
+  assembled:    { en: 'Assembled · design → build → automate', ar: 'اكتمل التجميع · تصميم ← تصنيع ← أتمتة' },
+  pct:          { en: '{n}% assembled',   ar: 'اكتمل {n}%' },
+  loading3d:    { en: 'Loading 3D model…', ar: 'جارٍ تحميل النموذج ثلاثي الأبعاد…' },
+  no3d:         { en: '3D view needs WebGL. The rest of the page works without it.',
+                  ar: 'العرض ثلاثي الأبعاد يحتاج إلى WebGL. باقي الصفحة يعمل بدونه.' },
+  no3dErr:      { en: 'The 3D model could not load. The rest of the page works without it.',
+                  ar: 'تعذّر تحميل النموذج ثلاثي الأبعاد. باقي الصفحة يعمل بدونه.' },
+  bom:          { en: ['Base', 'Shoulder · J1', 'Upper arm · J2', 'Elbow · J3', 'Wrist 1 · J4', 'Wrist 2 · J5', 'Wrist 3 · J6', 'Gripper'],
+                  ar: ['القاعدة', 'الكتف · J1', 'الذراع العلوية · J2', 'المرفق · J3', 'المعصم 1 · J4', 'المعصم 2 · J5', 'المعصم 3 · J6', 'القابض'] },
+};
+const u = k => t(UI[k]);
 
-  /* translate: accepts a plain string or {en, ar} */
-  function t(v) {
-    if (v == null) return '';
-    if (typeof v === 'object' && !Array.isArray(v)) {
-      return v[lang] != null ? v[lang] : (v.en != null ? v.en : '');
-    }
-    return v;
+/* ---------- icons ---------- */
+const ICON = {
+  chip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+  ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M16 10l4.5-1.5M14.5 14.5l2.5 4M9.5 14.5 7 18.5M8 10 3.5 8.5"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="m6 15 4-5 3 3 6-7"/><circle cx="19" cy="6" r="1.5" fill="currentColor"/></svg>',
+  film: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/><path d="m10.5 9.5 3.5 2.5-3.5 2.5z" fill="currentColor"/></svg>',
+  server: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><circle cx="7" cy="7.5" r="1" fill="currentColor"/><circle cx="7" cy="16.5" r="1" fill="currentColor"/><path d="M11 7.5h6M11 16.5h6"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2.6v18.8c0 .5.5.8.9.6l10.6-10-10.6-10c-.4-.2-.9.1-.9.6zm12.8 7.7-2.3-2.2L6.8 2.7l10 5.7zm0 3.4-10 5.6 7.7-5.4zm1.3-.8 2.5-1.4c.6-.4.6-1.2 0-1.6l-2.5-1.4-2.5 2.2z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.2z"/><path d="M9 9.5c.3 2 2.4 4.3 4.6 4.8l1.2-1.2 1.9.9c-.2 1.1-1 1.8-2.2 1.7C11.5 15.3 8.7 12.6 8.3 9.7c-.1-1.1.6-2 1.7-2.2l.9 1.9z" fill="currentColor" stroke="none"/></svg>',
+  award: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="6"/><path d="m8.2 13.3-1.4 8L12 19l5.2 2.3-1.4-8"/></svg>',
+};
+
+const chips = a => (a && a.length) ? '<div class="chips">' + a.map(x => '<span class="chip">' + esc(t(x)) + '</span>').join('') + '</div>' : '';
+
+/* certificate / report buttons; a file marked with a language is only offered in that language */
+function files(list, context) {
+  const fs = (list || []).filter(f => !f.lang || f.lang === lang);
+  if (!fs.length) return '';
+  return '<div class="files">' + fs.map(f => {
+    const label = t(f.label), img = (f.type || '') === 'image';
+    return '<button class="file" type="button" data-view="' + esc(f.file) + '" data-kind="' + (img ? 'image' : 'pdf') + '" data-title="' +
+      esc((context ? context + ' — ' : '') + label) + '">' + ICON.award + '<span>' + esc(label) + '</span></button>';
+  }).join('') + '</div>';
+}
+
+/* ======================================================
+   RENDER
+   ====================================================== */
+function renderChrome() {
+  $$('[data-ui]').forEach(el => { const v = u(el.getAttribute('data-ui')); if (typeof v === 'string' && v) el.textContent = v; });
+  $$('[data-ui-aria]').forEach(el => { const v = u(el.getAttribute('data-ui-aria')); if (v) el.setAttribute('aria-label', v); });
+  const lb = $('#langBtn');
+  lb.textContent = u('switchTo'); lb.setAttribute('aria-label', u('switchAria')); lb.setAttribute('lang', lang === 'en' ? 'ar' : 'en');
+  const seo = C.seo || {};
+  if (seo.title) document.title = t(seo.title);
+  const md = $('meta[name="description"]'); if (md && seo.description) md.setAttribute('content', t(seo.description));
+  $('#year').textContent = new Date().getFullYear();
+}
+
+function renderHero() {
+  const id = C.identity || {}, ct = C.contact || {};
+  $('#heroName').textContent = t(id.name);
+  $('#heroTag').textContent = t(id.tagline);
+  $('#heroLoc').textContent = t(id.location);
+  $('#heroAvail').hidden = !id.available;
+  $('#heroStats').innerHTML = (C.stats || []).map(s => '<li><b>' + esc(s.value) + '</b>' + esc(t(s.label)) + '</li>').join('');
+  const soc = [];
+  if (ct.linkedin) soc.push([ct.linkedin, 'lLinkedin', ICON.linkedin, 1]);
+  if (ct.googlePlay) soc.push([ct.googlePlay, 'lPlay', ICON.play, 1]);
+  if (ct.email) soc.push(['mailto:' + ct.email, 'lEmail', ICON.mail, 0]);
+  if (ct.whatsapp) soc.push([ct.whatsapp, 'lWhats', ICON.whatsapp, 1]);
+  $('#heroSocial').innerHTML = soc.map(([h, k, ic, ext]) => '<li><a href="' + esc(h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') +
+    ' aria-label="' + esc(u(k)) + '" title="' + esc(u(k)) + '">' + ic + '</a></li>').join('');
+}
+
+function renderAbout() {
+  const a = C.about || {}, id = C.identity || {};
+  $('#aboutBody').innerHTML = (a.body || []).map(p => '<p>' + rich(t(p)) + '</p>').join('');
+  $('#aboutFacts').innerHTML = (a.facts || []).map(f => '<li><span>' + esc(t(f.k)) + '</span>' + esc(t(f.v)) + '</li>').join('');
+  const av = $('#avatar');
+  if (!av.dataset.filled) {
+    av.dataset.filled = '1';
+    const fallback = () => { av.textContent = id.initials || ''; };
+    if (id.avatar) {
+      const img = new Image();
+      img.onerror = fallback;
+      img.src = id.avatar; img.width = 440; img.height = 440; img.decoding = 'async';
+      av.appendChild(img);
+    } else fallback();
   }
+  const img = $('#avatar img'); if (img) img.alt = t(id.name);
+}
 
-  /* UI chrome strings */
-  var UI = {
-    nav:        { en: ['About', 'Skills', 'Experience', 'Projects', 'Documents', 'Contact'],
-                  ar: ['نبذة عني', 'المهارات', 'الخبرات', 'المشاريع', 'المستندات', 'تواصل معي'] },
-    sections:   { en: ['About me', 'Skills & stack', 'Experience', 'Projects', 'CV & documents', 'Get in touch'],
-                  ar: ['نبذة عني', 'المهارات والأدوات', 'الخبرات العملية', 'المشاريع', 'السيرة الذاتية والمستندات', 'تواصل معي'] },
-    hi:         { en: 'Hi, my name is',   ar: 'مرحباً، أنا' },
-    available:  { en: 'Available for hire', ar: 'متاح للعمل' },
-    seeWork:    { en: 'See my work',      ar: 'شاهد أعمالي' },
-    downloadCv: { en: 'Download CV',      ar: 'حمّل السيرة الذاتية' },
-    cv:         { en: 'CV',               ar: 'السيرة' },
-    scroll:     { en: 'scroll',           ar: 'مرّر' },
-    education:  { en: 'Education & certifications', ar: 'التعليم والشهادات' },
-    all:        { en: 'All',              ar: 'الكل' },
-    readMore:   { en: 'Read more',        ar: 'اقرأ المزيد' },
-    showLess:   { en: 'Show less',        ar: 'عرض أقل' },
-    featured:   { en: 'featured',         ar: 'مميّز' },
-    docsLead:   { en: 'Everything an employer might ask for, in one place. Preview in the browser or download.',
-                  ar: 'كل ما قد يطلبه صاحب العمل في مكان واحد. اعرضه في المتصفح أو حمّله.' },
-    preview:    { en: 'Preview',          ar: 'معاينة' },
-    download:   { en: 'Download',         ar: 'تحميل' },
-    newTab:     { en: 'New tab',          ar: 'تبويب جديد' },
-    missing:    { en: 'file not found — add it to assets/docs/', ar: 'الملف غير موجود — أضفه إلى assets/docs/' },
-    contactLead:{ en: 'Have a role, a project, or a question? My inbox is open.',
-                  ar: 'لديك وظيفة أو مشروع أو سؤال؟ صندوق بريدي مفتوح.' },
-    fName:      { en: 'Your name',        ar: 'الاسم' },
-    fEmail:     { en: 'Your email',       ar: 'البريد الإلكتروني' },
-    fSubject:   { en: 'Subject',          ar: 'الموضوع' },
-    fMessage:   { en: 'Message',          ar: 'الرسالة' },
-    send:       { en: 'Send message',     ar: 'إرسال الرسالة' },
-    sending:    { en: 'Sending…',         ar: 'جارٍ الإرسال…' },
-    sent:       { en: 'Message sent. I will get back to you soon.', ar: 'تم إرسال الرسالة. سأعود إليك قريباً.' },
-    mailing:    { en: 'Opening your mail app…', ar: 'جارٍ فتح تطبيق البريد…' },
-    invalid:    { en: 'Please fill the required fields correctly.', ar: 'يرجى تعبئة الحقول المطلوبة بشكل صحيح.' },
-    failed:     { en: 'Could not send. Email me directly at ',      ar: 'تعذّر الإرسال. راسلني مباشرة على ' },
-    builtBy:    { en: 'Built from scratch by', ar: 'صُمّم وبُني بالكامل بواسطة' },
-    noFw:       { en: 'Plain HTML, CSS & JavaScript. No frameworks.', ar: 'HTML وCSS وJavaScript فقط. بدون أطر عمل.' },
-    switchTo:   { en: 'العربية',          ar: 'English' },
-    switchAria: { en: 'التبديل إلى العربية', ar: 'Switch to English' },
-    fbTitle:    { en: "Mail app didn't open? Use one of these instead:",
-                  ar: 'لم يفتح تطبيق البريد؟ استخدم أحد هذه الخيارات:' },
-    fbGmail:    { en: 'Open in Gmail',      ar: 'افتح في Gmail' },
-    fbWhats:    { en: 'Send on WhatsApp',   ar: 'أرسل عبر واتساب' },
-    fbCopy:     { en: 'Copy message',       ar: 'نسخ الرسالة' },
-    fbCopied:   { en: 'Copied ✓',           ar: 'تم النسخ ✓' },
-    fbAddr:     { en: 'Or email me directly at', ar: 'أو راسلني مباشرة على' },
-    view:       { en: 'View',         ar: 'عرض' },
-    soon:       { en: 'Coming soon',    ar: 'قريباً' },
-    theme_auto: { en: 'Theme: follows your device — click for light',
-                  ar: 'المظهر: حسب جهازك — اضغط للفاتح' },
-    theme_light:{ en: 'Theme: light — click for dark',
-                  ar: 'المظهر: فاتح — اضغط للداكن' },
-    theme_dark: { en: 'Theme: dark — click to follow your device',
-                  ar: 'المظهر: داكن — اضغط ليتبع جهازك' },
-  };
-  var u = function (k) { var e = UI[k]; return e ? (e[lang] != null ? e[lang] : e.en) : ''; };
+function renderSkills() {
+  $('#skillGrid').innerHTML = (C.skills || []).map(g => '<div class="card skill reveal"><h3>' + esc(t(g.group)) + '</h3>' + chips(g.items) +
+    (g.note ? '<small>' + esc(t(g.note)) + '</small>' : '') + '</div>').join('');
+}
 
-  function detectLang() {
-    var saved;
-    try { saved = localStorage.getItem('jeemdev-lang'); } catch (e) {}
-    if (saved && LANGS.indexOf(saved) !== -1) return saved;
-    var q = (location.search.match(/[?&]lang=(\w+)/) || [])[1];
-    if (q && LANGS.indexOf(q) !== -1) return q;
-    return /^ar\b/i.test(navigator.language || '') ? 'ar' : 'en';
-  }
+function renderExperience() {
+  let nu = 0, nd = 0;
+  $('#jobs').innerHTML = (C.experience || []).map(j => {
+    const ref = j.edu ? 'D' + (++nd) : 'U' + (++nu);
+    const when = [t(j.period), t(j.location)].filter(Boolean).map(esc).join(' · ');
+    return '<article class="card job' + (j.edu ? ' edu' : '') + '"><span class="ref" dir="ltr">' + ref + '</span><div class="when">' + when + '</div><h3>' +
+      esc(t(j.role)) + '</h3><div class="org"><b>' + esc(t(j.company)) + '</b></div>' +
+      ((j.points || []).length ? '<ul>' + j.points.map(p => '<li>' + esc(t(p)) + '</li>').join('') + '</ul>' : '') +
+      chips(j.tags) + files(j.files, t(j.company)) + '</article>';
+  }).join('');
 
-  function applyLang(next, animate) {
-    lang = next;
-    try { localStorage.setItem('jeemdev-lang', next); } catch (e) {}
-
-    var html = document.documentElement;
-    html.setAttribute('lang', next);
-    html.setAttribute('dir', next === 'ar' ? 'rtl' : 'ltr');
-
-    document.title = t((C.seo || {}).title) || '';
-    var md = $('meta[name="description"]');
-    if (md) md.setAttribute('content', t((C.seo || {}).description) || '');
-
-    var btn = $('#lang-toggle');
-    if (btn) { btn.textContent = u('switchTo'); btn.setAttribute('aria-label', u('switchAria')); }
-    var thb = $('#theme-toggle');
-    if (thb) { thb.setAttribute('title', u('theme_' + theme)); thb.setAttribute('aria-label', u('theme_' + theme)); }
-
-    renderAll();
-
-    if (animate) {
-      // page has already been read — show everything immediately instead of re-animating
-      $$('.reveal').forEach(function (el) { el.classList.add('in'); });
-      $$('[data-count]').forEach(function (el) {
-        el.textContent = el.getAttribute('data-count') + (el.getAttribute('data-suffix') || '');
-        el.dataset.done = '1';
-      });
-    }
-    initReveal();
-  }
-
-  /* ======================================================
-     THEME  —  auto (follows the device) / light / dark
-     ====================================================== */
-
-  var THEMES = ['auto', 'light', 'dark'];
-  var theme = 'auto';
-  var THEME_ICON = {
-    auto:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18" fill="currentColor" stroke="none"/></svg>',
-    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1.5 12h3M19.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
-    dark:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>'
-  };
-
-  function applyTheme(next) {
-    theme = THEMES.indexOf(next) !== -1 ? next : 'auto';
-    try { localStorage.setItem('jeemdev-theme', theme); } catch (e) {}
-    document.documentElement.setAttribute('data-theme', theme);
-
-    var btn = $('#theme-toggle');
-    if (btn) {
-      btn.innerHTML = THEME_ICON[theme];
-      btn.setAttribute('title', u('theme_' + theme));
-      btn.setAttribute('aria-label', u('theme_' + theme));
-    }
-    var meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isLight() ? '#f2f6fb' : '#05070c');
-
-    if (typeof onThemeChange === 'function') onThemeChange();
-  }
-
-  function isLight() {
-    if (theme === 'light') return true;
-    if (theme === 'dark') return false;
-    return window.matchMedia('(prefers-color-scheme: light)').matches;
-  }
-
-  function detectTheme() {
-    try {
-      var saved = localStorage.getItem('jeemdev-theme');
-      if (saved && THEMES.indexOf(saved) !== -1) return saved;
-    } catch (e) {}
-    return 'auto';
-  }
-
-  /* the canvas repaints itself when the palette flips */
-  var onThemeChange = null;
-
-  /* ---------- inline icon set ---------- */
-  var ICONS = {
-    github: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.6 4.7 18.6 5 18.6 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>',
-    linkedin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM2.4 21h5.2V9H2.4v12Zm7.6 0h5.2v-6.3c0-1.7.6-2.8 2.1-2.8 1.4 0 2 1 2 2.8V21H24v-7c0-3.9-2.1-5.7-4.9-5.7-2.2 0-3.2 1.2-3.8 2.1V9H10c.1 1.5 0 12 0 12Z"/></svg>',
-    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 7 9 6 9-6"/></svg>',
-    twitter: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.4 8.5L23.4 22h-6.8l-5.3-7-6.1 7H2l8-9.1L1.3 2h7l4.8 6.4L18.9 2Zm-1.2 18h1.9L7.4 3.9H5.4l12.3 16.1Z"/></svg>',
-    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2Z"/></svg>',
-    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg>',
-    'file-text': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
-    award: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="6"/><path d="m8.2 13.3-1.4 8L12 19l5.2 2.3-1.4-8"/></svg>',
-    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
-    id: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8.5" cy="11" r="2.5"/><path d="M4.5 17c.8-1.6 2.3-2.4 4-2.4s3.2.8 4 2.4M15 9h5M15 13h5"/></svg>'
-  };
-  var icon = function (n) { return ICONS[n] || ICONS.folder; };
-
-  /* ======================================================
-     RENDER
-     ====================================================== */
-
-  /* Attached documents, rendered as chips that open in the viewer.
-     A file marked with a language is only offered to that language. */
-  function fileChips(files, context) {
-    var list = (files || []).filter(function (f) { return !f.lang || f.lang === lang; });
-    if (!list.length) return '';
-    return '<div class="file-chips">' + list.map(function (f) {
-      var isImg = (f.type || '').toLowerCase() === 'image';
-      var label = esc(t(f.label));
-      return '<button class="file-chip" type="button" data-view="' + esc(f.file) + '"' +
-             ' data-kind="' + (isImg ? 'image' : 'pdf') + '"' +
-             ' data-title="' + esc(context) + ' — ' + label + '">' +
-             ICONS.award + '<span>' + label + '</span></button>';
-    }).join('') + '</div>';
-  }
-
-  function renderChrome() {
-    var navs = $$('#nav-links a');
-    u('nav') && UI.nav[lang].forEach(function (label, i) { if (navs[i]) navs[i].textContent = label; });
-
-    $$('.section__title').forEach(function (h, i) {
-      var span = $('.section__title-text', h);
-      if (span) span.textContent = UI.sections[lang][i] || span.textContent;
-    });
-
-    var setText = function (sel, val) { var el = $(sel); if (el) el.textContent = val; };
-    setText('.hero__hi', u('hi'));
-    setText('#cta-work', u('seeWork'));
-    setText('#cta-cv', u('downloadCv'));
-    setText('#nav-cv', u('cv'));
-    setText('#docs-lead', u('docsLead'));
-    setText('#contact-lead', u('contactLead'));
-    setText('#edu-title', u('education'));
-    setText('#f-name-l', u('fName'));
-    setText('#f-email-l', u('fEmail'));
-    setText('#f-subject-l', u('fSubject'));
-    setText('#f-message-l', u('fMessage'));
-    setText('#send-btn', u('send'));
-    setText('#doc-modal-dl', u('download'));
-    setText('#doc-modal-tab', u('newTab'));
-    setText('#footer-by', u('builtBy'));
-    setText('#footer-note', u('noFw'));
-
-    var scroll = $('.hero__scroll');
-    if (scroll) scroll.lastChild.nodeValue = u('scroll');
-  }
-
-  function renderHero() {
-    var id = C.identity || {}, ct = C.contact || {};
-    var nameEl = $('#hero-name');
-    if (nameEl) nameEl.textContent = t(id.name);
-    var tl = $('#hero-tagline'); if (tl) tl.textContent = t(id.tagline);
-    var loc = $('#hero-loc'); if (loc) loc.textContent = t(id.location);
-    var av = $('#hero-avail');
-    if (av) { av.hidden = !id.available; av.textContent = u('available'); }
-
-    var stats = $('#hero-stats');
-    if (stats) {
-      stats.innerHTML = (C.stats || []).map(function (s) {
-        return '<li><b data-count="' + Number(s.value || 0) + '" data-suffix="' + esc(s.suffix || '') + '">0</b>' +
-               '<span>' + esc(t(s.label)) + '</span></li>';
-      }).join('');
-    }
-
-    var soc = $('#hero-social');
-    if (soc) {
-      soc.innerHTML = (ct.links || []).map(function (l) {
-        var lb = esc(t(l.label));
-        return '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener" aria-label="' +
-               lb + '" title="' + lb + '">' + icon(l.icon) + '</a></li>';
-      }).join('');
-    }
-  }
-
-  function renderAbout() {
-    var a = C.about || {}, id = C.identity || {};
-    var body = $('#about-body');
-    if (body) body.innerHTML = (a.body || []).map(function (p) { return '<p>' + esc(t(p)) + '</p>'; }).join('');
-
-    var photo = $('#about-photo');
-    if (photo && !photo.dataset.filled) {
-      photo.dataset.filled = '1';
-      if (id.avatar) {
-        var img = new Image();
-        img.alt = t(id.name) || 'photo';
-        img.src = id.avatar;
-        img.onerror = function () { photo.innerHTML = '<span class="ph">&lt;/&gt;</span>'; };
-        photo.appendChild(img);
-      } else {
-        photo.innerHTML = '<span class="ph">&lt;/&gt;</span>';
-      }
-    }
-
-    var facts = $('#about-facts');
-    if (facts) {
-      facts.innerHTML = (a.facts || []).map(function (f) {
-        return '<li><b>' + esc(t(f.k)) + '</b><span>' + esc(t(f.v)) + '</span></li>';
-      }).join('');
-    }
-  }
-
-  function renderSkills() {
-    var g = $('#skills-grid'); if (!g) return;
-    g.innerHTML = (C.skills || []).map(function (grp) {
-      var chips = (grp.items || []).map(function (s) {
-        return '<span class="skill-chip">' + esc(t(s)) + '</span>';
-      }).join('');
-      return '<div class="skill-card reveal"><h3>' + esc(t(grp.group)) + '</h3>' +
-             '<div class="skill-chips">' + chips + '</div></div>';
+  const d = C.degree;
+  $('#eduGrid').innerHTML =
+    (d ? '<div class="card cert big reveal"><span>' + esc(t(d.meta)) + '</span><h4>' + esc(t(d.title)) + '</h4>' + chips(d.highlights) + files(d.files, t(d.title)) + '</div>' : '') +
+    (C.certificates || []).map(c => {
+      const m = t(c.meta);
+      return '<div class="card cert reveal"><h4>' + esc(t(c.title)) + '</h4>' + (m ? '<span>' + esc(m) + '</span>' : '') + files(c.files, t(c.title)) + '</div>';
     }).join('');
-  }
+}
 
-  function renderExperience() {
-    var tm = $('#timeline');
-    if (tm) {
-      tm.innerHTML = (C.experience || []).map(function (e) {
-        var pts = (e.points || []).map(function (p) { return '<li>' + esc(t(p)) + '</li>'; }).join('');
-        var tags = (e.tags || []).map(function (x) { return '<span class="tag">' + esc(t(x)) + '</span>'; }).join('');
-        var meta = [t(e.period), t(e.location)].filter(Boolean).map(esc).join('  ·  ');
-        return '<article class="tl-item reveal">' +
-          '<div class="tl-head"><h3>' + esc(t(e.role)) + '</h3><span class="at">' + esc(t(e.company)) + '</span></div>' +
-          '<p class="tl-meta">' + meta + '</p>' +
-          (pts ? '<ul>' + pts + '</ul>' : '') +
-          (tags ? '<div class="tags">' + tags + '</div>' : '') +
-          fileChips(e.files, t(e.company)) +
-          '</article>';
-      }).join('');
-    }
-    var ed = $('#edu');
-    if (ed) {
-      ed.innerHTML = (C.education || []).map(function (e) {
-        var note = t(e.note), inst = t(e.institution), yr = t(e.period);
+let filterKey = 'all';
+function renderProjects() {
+  $('#projGrid').innerHTML = (C.projects || []).map(p => {
+    const title = t(p.title);
+    // a card photo already carries its own "Live on Google Play" label, so it gets no badge;
+    // phones load the 640px file, wider screens the 1200px one, WebP first with a JPEG/PNG fallback
+    const base = p.img ? 'assets/projects/' + p.img : '';
+    const thumb = p.img
+      ? '<picture><source type="image/webp" srcset="' + esc(base) + '-640.webp 640w, ' + esc(base) + '.webp 1200w" sizes="(max-width:700px) 100vw, 420px">' +
+        '<img src="' + esc(base) + '-640.jpg" srcset="' + esc(base) + '-640.jpg 640w, ' + esc(base) + '.png 1200w" sizes="(max-width:700px) 100vw, 420px" alt="' +
+        esc(t(p.alt) || title) + '" width="640" height="360" loading="lazy" decoding="async"></picture>'
+      : (ICON[p.icon] || ICON.chip) +
+      (p.badge ? '<span class="badge">' + esc(t(p.badge)) + '</span>' : '');
+    return '<article class="card proj reveal' + (filterKey !== 'all' && p.cat !== filterKey ? ' hide' : '') + '" data-cat="' + esc(p.cat) + '">' +
+      '<div class="thumb' + (p.img ? ' shot' : '') + '">' + thumb + '</div><div class="body"><span class="kind">' + esc(t(p.kind)) + '</span><h3>' + esc(title) + '</h3>' +
+      ((p.points || []).length ? '<ul>' + p.points.map(x => '<li>' + esc(t(x)) + '</li>').join('') + '</ul>' : '') + chips(p.tags) +
+      (p.play ? '<a class="play" href="' + esc(p.play) + '" target="_blank" rel="noopener">Google Play ↗</a>' : '') +
+      files(p.files, title) + '</div></article>';
+  }).join('');
+  $('#filters').innerHTML = (C.filters || []).map(f => '<button type="button" data-f="' + esc(f.key) + '"' + (f.key === filterKey ? ' class="on"' : '') + '>' + esc(t(f.label)) + '</button>').join('');
+}
 
-        var proof = fileChips(e.files, t(e.degree));
+/* the CV for the current language: the header and hero CV buttons use it, and its card comes first */
+function cvFile() { const docs = C.documents || [], d = docs.find(x => x.primaryFor === lang) || docs[0]; return d ? d.file : ''; }
 
-        return '<div class="edu-card reveal"><h4>' + esc(t(e.degree)) + '</h4>' +
-          (inst ? '<div class="inst">' + esc(inst) + '</div>' : '') +
-          (yr ? '<div class="yr">' + esc(yr) + '</div>' : '') +
-          (note ? '<div class="note">' + esc(note) + '</div>' : '') +
-          proof +
-          '</div>';
-      }).join('');
-    }
-  }
+function renderDocs() {
+  $('#docs').innerHTML = (C.documents || []).filter(d => !d.lang || d.lang === lang)
+    .sort((a, b) => (b.primaryFor === lang) - (a.primaryFor === lang)).map(d =>
+    '<article class="card doc reveal"><div class="ic">PDF</div><div><h3>' + esc(t(d.title)) + '</h3><p>' + esc(t(d.desc)) + '</p></div>' +
+    '<div class="ctas"><a class="btn p" href="' + esc(d.file) + '" target="_blank" rel="noopener">' + esc(u('openCv')) + '</a>' +
+    '<a class="btn s" href="' + esc(d.file) + '" download>' + esc(u('download')) + '</a></div></article>').join('');
+  const cv = cvFile();
+  if (cv) { $('#navCv').href = cv; $('#heroCv').href = cv; }
+}
 
-  function renderProjects() {
-    var grid = $('#projects-grid'); if (!grid) return;
-    var shipped = (C.projects || []).map(function (p) { return p; });
-    var soon = (C.upcoming || []).map(function (p) {
-      var c = {}; for (var k in p) c[k] = p[k];
-      c.soon = true; c.links = []; c.featured = false;
-      return c;
+function renderContact() {
+  const ct = C.contact || {}, L = [];
+  if (ct.email) L.push(['mailto:' + ct.email, ICON.mail, 'lEmail', ct.email, 0]);
+  if (ct.whatsapp) L.push([ct.whatsapp, ICON.whatsapp, 'lWhats', ct.phone || 'WhatsApp', 1]);
+  if (ct.linkedin) L.push([ct.linkedin, ICON.linkedin, 'lLinkedin', ct.linkedin.replace(/^https?:\/\/(www\.)?/, ''), 1]);
+  if (ct.apps) L.push(['#projects', ICON.play, 'lPlay', ct.apps, 0]);
+  $('#contactLinks').innerHTML = L.map(([h, ic, k, v, ext]) => '<a class="card" href="' + esc(h) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + ic +
+    '<span><small>' + esc(u(k)) + '</small><bdi>' + esc(v) + '</bdi></span></a>').join('');
+}
+
+function renderStage() {
+  $('#bom').innerHTML = u('bom').map((b, i) => '<li data-i="' + i + '"><bdi>' + String(i + 1).padStart(2, '0') + '</bdi> ' + esc(b) + '</li>').join('');
+  bomLis = $$('#bom li');
+  if (!P3.ok) $('#nowPart').textContent = u('toAssemble');
+  P3.shown = -1;
+  if (P3.redraw) P3.redraw();
+}
+
+function renderAll() {
+  [renderChrome, renderHero, renderAbout, renderSkills, renderExperience, renderProjects, renderDocs, renderContact, renderStage]
+    .forEach(fn => { try { fn(); } catch (err) { console.error('[jeemdev] ' + fn.name + ' failed — check data/content.js', err); } });
+}
+
+function setLang(next, live) {
+  lang = next === 'ar' ? 'ar' : 'en';
+  try { localStorage.setItem('jeemdev-lang', lang); } catch (e) {}
+  root.setAttribute('lang', lang);
+  root.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  renderAll();
+  restartTyping();
+  if (live) $$('.reveal').forEach(el => el.classList.add('in'));   // already read: show at once
+  observeReveal();
+  requestAnimationFrame(buildCircuit);
+}
+
+/* ======================================================
+   THEME — dark / light; follows the device until chosen
+   ====================================================== */
+let themeChosen = false;
+try { const s = localStorage.getItem('jeemdev-theme'); themeChosen = s === 'light' || s === 'dark'; } catch (e) {}
+function applyTheme(next) {
+  root.setAttribute('data-theme', next);
+  const m = $('meta[name=theme-color]'); if (m) m.content = next === 'dark' ? '#05070c' : '#f0f4f8';
+  window.dispatchEvent(new Event('jd-theme'));
+}
+applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+$('#themeBtn').addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  themeChosen = true;
+  try { localStorage.setItem('jeemdev-theme', next); } catch (e) {}
+  applyTheme(next);
+});
+if (window.matchMedia) {
+  const mq = matchMedia('(prefers-color-scheme: light)');
+  const onSys = () => { if (!themeChosen) applyTheme(mq.matches ? 'light' : 'dark'); };
+  mq.addEventListener ? mq.addEventListener('change', onSys) : mq.addListener && mq.addListener(onSys);
+}
+
+/* ======================================================
+   SMALL UI
+   ====================================================== */
+const nav = $('#nav'), mb = $('#menuBtn');
+mb.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
+nav.addEventListener('click', e => { if (e.target.tagName === 'A') { nav.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
+$('#langBtn').addEventListener('click', () => setLang(lang === 'en' ? 'ar' : 'en', true));
+
+$('#filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filterKey = b.dataset.f;
+  $$('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  $$('.proj').forEach(p => p.classList.toggle('hide', filterKey !== 'all' && p.dataset.cat !== filterKey));
+});
+
+/* document viewer: certificates and reports open in-page */
+const modal = $('#docModal');
+function openDoc(file, title, kind) {
+  const img = kind === 'image' || /\.(png|jpe?g|webp|gif)$/i.test(file);
+  $('#docModalTitle').textContent = title || file;
+  const fr = $('#docModalFrame'), pic = $('#docModalImg');
+  pic.hidden = !img; pic.src = img ? file : ''; pic.alt = title || '';
+  fr.hidden = img; fr.src = img ? 'about:blank' : file;
+  $('#docModalDl').href = file; $('#docModalTab').href = file;
+  modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  modal.querySelector('.modal__x').focus();
+}
+function closeDoc() {
+  if (!modal.classList.contains('open')) return;
+  modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+  $('#docModalFrame').src = 'about:blank'; const pic = $('#docModalImg'); pic.removeAttribute('src'); pic.hidden = true;
+  document.body.style.overflow = '';
+  if (openDoc.from) openDoc.from.focus();
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-view]');
+  if (v) { openDoc.from = v; openDoc(v.dataset.view, v.dataset.title, v.dataset.kind); return; }
+  if (e.target.closest('[data-close]')) closeDoc();
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeDoc(); });
+
+/* contact form: Formspree when configured, otherwise the visitor's mail app with fallbacks */
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(legacy);
+  return legacy();
+  function legacy() {
+    return new Promise(res => {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;opacity:0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove(); res();
     });
-    var list = shipped.concat(soon);
-
-    grid.innerHTML = list.map(function (p, i) {
-      var pts = p.points || (p.blurb ? [p.blurb] : []);
-      var lead = t(p.lead);
-      var body = pts.map(function (x) { return '<li>' + esc(t(x)) + '</li>'; }).join('');
-      var tags = (p.tags || []).map(function (x) { return '<span class="tag">' + esc(t(x)) + '</span>'; }).join('');
-      var links = (p.links || []).filter(function (l) { return l.url && l.url !== '#'; })
-        .map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(t(l.label)) + ' ↗</a>'; }).join('');
-      var thumb = p.image
-        ? '<img src="' + esc(p.image) + '" alt="' + esc(t(p.title)) + '" loading="lazy" onerror="this.remove()">'
-        : '<span class="ph">&lt;/&gt;</span>';
-      var sub = t(p.subtitle);
-      var badge = p.soon ? '<span class="star star--soon">' + u('soon') + '</span>'
-                         : (p.featured ? '<span class="star">' + u('featured') + '</span>' : '');
-      return '<article class="proj reveal' + (p.soon ? ' proj--soon' : '') + '" data-tags="' +
-        esc((p.tags || []).join('|')) + '" data-i="' + i + '">' +
-        '<div class="proj__thumb">' + thumb + badge + '</div>' +
-        '<div class="proj__body"><h3>' + esc(t(p.title)) + '</h3>' +
-        (sub ? '<p class="proj__sub">' + esc(sub) + '</p>' : '') +
-        (lead ? '<p class="proj__lead" dir="auto">' + esc(lead) + '</p>' : '') +
-        (body ? '<ul class="proj__points clamp" dir="auto">' + body + '</ul>' : '') +
-        (body ? '<button class="more" type="button">' + u('readMore') + '</button>' : '') +
-        (tags ? '<div class="tags">' + tags + '</div>' : '') +
-        (links ? '<div class="proj__links">' + links + '</div>' : '') +
-        fileChips(p.files, t(p.title)) +
-        '</div></article>';
-    }).join('');
-
-    // filter chips from the union of all tags
-    var all = [];
-    list.forEach(function (p) {
-      (p.tags || []).forEach(function (x) { if (all.indexOf(x) === -1) all.push(x); });
-    });
-    var f = $('#filters');
-    if (f && all.length) {
-      f.innerHTML = '<button class="chip active" data-f="*">' + u('all') + '</button>' +
-        all.map(function (x) { return '<button class="chip" data-f="' + esc(x) + '">' + esc(t(x)) + '</button>'; }).join('');
-    }
   }
+}
+function showFallback(subject, body) {
+  const ct = C.contact || {}, box = $('#formFallback'), addr = ct.email || '';
+  const su = encodeURIComponent(subject), bd = encodeURIComponent(body);
+  const phone = (ct.phone || '').replace(/[^0-9]/g, '');
+  const gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(addr) + '&su=' + su + '&body=' + bd;
+  box.innerHTML = '<p>' + esc(u('fbTitle')) + '</p><div class="row">' +
+    '<a class="pill" href="' + esc(gmail) + '" target="_blank" rel="noopener">' + esc(u('fbGmail')) + '</a>' +
+    (phone ? '<a class="pill" href="https://wa.me/' + phone + '?text=' + bd + '" target="_blank" rel="noopener">' + esc(u('fbWhats')) + '</a>' : '') +
+    '<button class="pill" type="button" id="fbCopy">' + esc(u('fbCopy')) + '</button></div>' +
+    '<p class="addr">' + esc(u('fbAddr')) + ' <a href="mailto:' + esc(addr) + '" dir="ltr">' + esc(addr) + '</a></p>';
+  box.hidden = false;
+  $('#fbCopy').addEventListener('click', function () {
+    const b = this; copyText(subject + '\n\n' + body).then(() => { b.textContent = u('fbCopied'); setTimeout(() => { b.textContent = u('fbCopy'); }, 2200); });
+  });
+}
+$('#cform').addEventListener('submit', e => {
+  e.preventDefault();
+  const ct = C.contact || {}, note = $('#formNote'), form = e.target;
+  note.className = ''; note.textContent = ''; $('#formFallback').hidden = true;
+  const n = $('#cName').value.trim(), m = $('#cMail').value.trim(), s = $('#cSubj').value.trim(), b = $('#cMsg').value.trim();
+  const bad = { cName: !n, cMail: !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m), cMsg: !b };
+  Object.keys(bad).forEach(k => $('#' + k).parentNode.classList.toggle('bad', bad[k]));
+  if (bad.cName || bad.cMail || bad.cMsg) { note.className = 'err'; note.textContent = u('invalid'); return; }
 
-  function renderDocs() {
-    var g = $('#docs-grid'); if (!g) return;
-    var docs = C.documents || [];
-    var visible = docs.filter(function (d) { return !d.lang || d.lang === lang; });
-
-    g.innerHTML = visible.map(function (d) {
-      var isPdf = (d.type || '').toLowerCase() === 'pdf';
-      var primary = d.primary || d.primaryFor === lang;
-      var actions =
-        (isPdf ? '<button class="btn btn--sm btn--primary" data-view="' + esc(d.file) +
-                 '" data-title="' + esc(t(d.title)) + '">' + u('preview') + '</button>' : '') +
-        '<a class="btn btn--sm btn--outline" href="' + esc(d.file) + '" download>' + u('download') + '</a>';
-      return '<article class="doc reveal' + (primary ? ' doc--primary' : '') + '" data-file="' + esc(d.file) + '">' +
-        '<div class="doc__icon">' + icon(d.icon || 'file-text') + '</div>' +
-        '<h3 dir="auto">' + esc(t(d.title)) + '</h3>' +
-        '<p dir="auto">' + esc(t(d.desc)) + '</p>' +
-        '<div class="doc__actions">' + actions + '</div>' +
-        '<span class="doc__missing" hidden>' + u('missing') + '</span>' +
-        '</article>';
-    }).join('');
-
-    // flag any listed document whose file is not actually on the server
-    if (location.protocol !== 'file:') {
-      $$('.doc', g).forEach(function (card) {
-        var file = card.getAttribute('data-file'); if (!file) return;
-        fetch(file, { method: 'HEAD' })
-          .then(function (r) { if (!r.ok) throw 0; })
-          .catch(function () {
-            var m = $('.doc__missing', card); if (m) m.hidden = false;
-            $$('.doc__actions .btn', card).forEach(function (b) {
-              b.style.opacity = '.4'; b.style.pointerEvents = 'none';
-            });
-          });
-      });
-    }
+  if (!ct.formEndpoint) {
+    const subject = s || ('Portfolio — ' + n), body = b + '\n\n— ' + n + ' <' + m + '>';
+    const a = document.createElement('a'); a.href = 'mailto:' + ct.email + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 0);
+    note.className = 'ok'; note.textContent = u('mailing');
+    showFallback(subject, body);
+    return;
   }
+  const data = new FormData(form);
+  data.append('_subject', 'jeemdev.net — ' + (s || 'message from ' + n));
+  data.append('_replyto', m);
+  const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = u('sending');
+  fetch(ct.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+    .then(r => { if (!r.ok) throw new Error('status ' + r.status); })
+    .then(() => { form.reset(); note.className = 'ok'; note.textContent = u('sent'); })
+    .catch(() => { note.className = 'err'; note.textContent = u('failed') + ct.email; showFallback(s || ('Portfolio — ' + n), b + '\n\n— ' + n + ' <' + m + '>'); })
+    .then(() => { btn.disabled = false; btn.textContent = u('send'); });
+});
 
-  function renderContact() {
-    var ct = C.contact || {};
-    var box = $('#contact-alt'); if (!box) return;
-    var items = [];
-    if (ct.email) items.push({ icon: 'mail', label: ct.email, url: 'mailto:' + ct.email });
-    if (ct.phone) items.push({ icon: 'phone', label: ct.phone, url: 'tel:' + ct.phone.replace(/\s+/g, '') });
-    (ct.links || []).forEach(function (l) {
-      if (l.icon !== 'mail') items.push({ icon: l.icon, label: t(l.label), url: l.url });
-    });
-    box.innerHTML = items.map(function (i) {
-      return '<a href="' + esc(i.url) + '" target="_blank" rel="noopener" dir="ltr">' + icon(i.icon) + esc(i.label) + '</a>';
-    }).join('');
-  }
+/* typed role — restarts on a language switch */
+let typeRun = 0;
+function restartTyping() {
+  const el = $('#typed'), roles = ((C.identity || {}).roles || []).map(t).filter(Boolean);
+  if (!el || !roles.length) return;
+  const mine = ++typeRun;
+  el.textContent = roles[0];
+  if (RM) return;
+  let i = 0, c = roles[0].length, del = false;
+  const tick = () => {
+    if (mine !== typeRun) return;
+    const w = roles[i];
+    if (!del) { c++; if (c > w.length) { del = true; return setTimeout(tick, 1600); } }
+    else { c--; if (c === 0) { del = false; i = (i + 1) % roles.length; } }
+    el.textContent = roles[i].slice(0, c);
+    setTimeout(tick, del ? 40 : 75);
+  };
+  setTimeout(() => { if (mine === typeRun) { del = true; tick(); } }, 2200);
+}
 
-  /* navbar CV button points at the CV matching the current language */
-  function renderCvShortcut() {
-    var docs = C.documents || [];
-    var pick = docs.filter(function (d) { return d.primaryFor === lang || d.primary; })[0] || docs[0];
-    var link = $('#nav-cv');
-    var heroCv = $('#cta-cv');
-    if (!link || !pick) return;
-    link.setAttribute('href', pick.file);
-    link.setAttribute('download', '');
-    if (heroCv) heroCv.setAttribute('href', pick.file);
+/* loader */
+{
+  const L = $('#loader'); let p = 0;
+  const step = () => { p = Math.min(100, p + 7 + Math.random() * 14); L.style.setProperty('--p', p + '%'); $('#ldPct').textContent = Math.round(p) + '%';
+    if (p < 100) setTimeout(step, 55); else setTimeout(() => L.classList.add('done'), 180); };
+  if (RM) L.classList.add('done'); else step();
+}
 
-    if (location.protocol === 'file:') return;
-    fetch(pick.file, { method: 'HEAD' })
-      .then(function (r) { if (!r.ok) throw 0; })
-      .catch(function () {
-        link.setAttribute('href', '#documents');
-        link.removeAttribute('download');
-        if (heroCv) heroCv.setAttribute('href', '#documents');
-      });
-  }
+/* reveal on scroll */
+const revIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); revIO.unobserve(e.target); }
+}), { rootMargin: '0px 0px -8% 0px' }) : null;
+function observeReveal() { $$('.reveal:not(.in)').forEach(el => revIO ? revIO.observe(el) : el.classList.add('in')); }
 
-  function renderAll() {
-    try {
-      renderChrome(); renderHero(); renderAbout(); renderSkills();
-      renderExperience(); renderProjects(); renderDocs();
-      renderContact(); renderCvShortcut();
-      restartTyping();
-    } catch (err) {
-      console.error('[jeemdev] render error — check data/content.js', err);
-    }
-  }
+/* nav highlight */
+if ('IntersectionObserver' in window) {
+  const navIO = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) $$('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  ['about', 'skills', 'experience', 'projects', 'documents', 'contact'].forEach(id => { const s = document.getElementById(id); if (s) navIO.observe(s); });
+}
 
-  /* ======================================================
-     MOTION
-     ====================================================== */
-
-  function initCanvas() {
-    var cv = $('#bg-canvas'); if (!cv || reduced) return;
-    var ctx = cv.getContext && cv.getContext('2d');
-    if (!ctx) { cv.style.display = 'none'; return; }   // canvas unavailable — skip quietly
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var pts = [], w = 0, h = 0, raf = 0;
-    var mouse = { x: -9999, y: -9999 };
-
-    // particle colours follow the active theme
-    var col = {};
-    function palette() {
-      col = isLight()
-        ? { hot: 'rgba(0,120,150,.9)',  idle: 'rgba(40,90,140,.4)',  web: 'rgba(90,60,200,' }
-        : { hot: 'rgba(0,240,255,.85)', idle: 'rgba(120,180,255,.35)', web: 'rgba(123,92,255,' };
-    }
-    palette();
-    onThemeChange = palette;
-    window.matchMedia('(prefers-color-scheme: light)').addEventListener
-      && window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
-        palette();
-        var meta = $('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', isLight() ? '#f2f6fb' : '#05070c');
-      });
-
-    function size() {
-      w = cv.width = Math.floor(innerWidth * dpr);
-      h = cv.height = Math.floor(innerHeight * dpr);
-      cv.style.width = innerWidth + 'px';
-      cv.style.height = innerHeight + 'px';
-      var target = Math.min(90, Math.floor((innerWidth * innerHeight) / 16000));
-      pts = [];
-      for (var i = 0; i < target; i++) {
-        pts.push({
-          x: Math.random() * w, y: Math.random() * h,
-          vx: (Math.random() - .5) * .28 * dpr, vy: (Math.random() - .5) * .28 * dpr,
-          r: (Math.random() * 1.5 + .6) * dpr
-        });
+/* ======================================================
+   PARTICLE NETWORK BACKGROUND
+   ====================================================== */
+{
+  const cv = $('#net'), ctx = cv.getContext && cv.getContext('2d');
+  if (ctx) {
+    let W, H, P = []; const dpr = Math.min(devicePixelRatio || 1, 2);
+    const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(70, W * H / 22000));
+      P = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25 })); };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H); const dark = root.getAttribute('data-theme') !== 'light'; const dot = dark ? 'rgba(99,130,190,.55)' : 'rgba(70,90,150,.45)';
+      for (const p of P) { if (!RM) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; } }
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+        const a = P[i], b = P[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 120) { ctx.strokeStyle = (dark ? 'rgba(99,130,190,' : 'rgba(70,90,150,') + (0.18 * (1 - d / 120)) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
       }
+      ctx.fillStyle = dot; for (const p of P) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, 6.283); ctx.fill(); }
+    };
+    size(); addEventListener('resize', size); addEventListener('jd-theme', draw);
+    const loop = () => { if (!document.hidden) draw(); if (!RM) requestAnimationFrame(loop); }; loop();
+  }
+}
+
+/* ======================================================
+   SCROLL-LINKED PIECES
+   ====================================================== */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const isPinned = () => !RM && innerWidth > 900;
+function heroProgress() {
+  if (RM) return 1;
+  if (isPinned()) { const r = $('#home').getBoundingClientRect(); const span = r.height - innerHeight; return clamp(-r.top / (span > 0 ? span : 1)); }
+  const r = $('#stage').getBoundingClientRect(); return clamp((innerHeight * .92 - r.top) / (innerHeight * .75));
+}
+
+/* circuit timeline: a PCB trace down the side, each job a pad that lights up */
+const CI = { pts: [], samples: [], H: 0 };
+function buildCircuit() {
+  const box = $('#circuit'), svg = $('#trace'), jobs = $$('#jobs .job'); if (!jobs.length) return;
+  const bx = box.getBoundingClientRect().top + scrollY; const H = box.offsetHeight; CI.H = H;
+  svg.setAttribute('viewBox', '0 0 70 ' + H); svg.setAttribute('height', H);
+  const narrow = innerWidth <= 600, X = narrow ? 18 : 26, J = narrow ? 30 : 40, cardX = narrow ? 54 : 78;
+  const ys = jobs.map(j => j.getBoundingClientRect().top + scrollY - bx + 34);
+  let d = 'M' + X + ' 0', vias = '', pads = '';
+  ys.forEach((y, i) => {
+    const prev = i ? ys[i - 1] : 0;
+    if (i) { const m = (prev + y) / 2; d += ' V' + (m - 26) + ' L' + J + ' ' + (m - 12) + ' V' + (m + 12) + ' L' + X + ' ' + (m + 26); vias += '<circle class="via" cx="' + J + '" cy="' + m + '" r="4"/>'; }
+    d += ' V' + y;
+    pads += '<path class="branch" data-i="' + i + '" d="M' + X + ' ' + y + ' H' + (cardX - 2) + '"/><rect class="padR" data-i="' + i + '" x="' + (X - 9) + '" y="' + (y - 9) + '" width="18" height="18" rx="4"/><circle class="padC" data-i="' + i + '" cx="' + X + '" cy="' + y + '" r="3.5"/>';
+  });
+  d += ' V' + H;
+  $('#trackPath').setAttribute('d', d); $('#flowPath').setAttribute('d', d);
+  $('#vias').innerHTML = vias; $('#pads').innerHTML = pads;
+  CI.pts = ys; CI.samples = [];
+  const fp = $('#flowPath');
+  if (fp.getTotalLength) { try { const L = fp.getTotalLength(); for (let s = 0; s <= L; s += 4) { const p = fp.getPointAtLength(s); CI.samples.push([p.x, p.y]); } } catch (e) {} }
+  updateCircuit();
+}
+function updateCircuit() {
+  if (!CI.H) return;
+  const r = $('#circuit').getBoundingClientRect();
+  const p = RM ? 1 : clamp((innerHeight * .62 - r.top) / CI.H);
+  const y = p * CI.H;
+  $('#flowRect').setAttribute('height', y);
+  let sx = 24; for (const s of CI.samples) { if (s[1] >= y) { sx = s[0]; break; } }
+  const sp = $('#spark'); sp.setAttribute('cy', y); sp.setAttribute('cx', sx); sp.style.opacity = (p > 0 && p < 1) ? 1 : 0;
+  const jobs = $$('#jobs .job');
+  CI.pts.forEach((py, i) => { const on = y >= py - 2; if (jobs[i]) jobs[i].classList.toggle('on', on); $$('#pads [data-i="' + i + '"]').forEach(el => el.classList.toggle('on', on)); });
+}
+
+/* ======================================================
+   3D ROBOT ARM — a 6-axis industrial arm (UR5e) with a
+   2-finger gripper (2F-85), loaded from assets/arm.glb.
+   Each link flies in and snaps into place as you scroll
+   the hero; once assembled the arm starts to move.
+   ====================================================== */
+const P3 = { ok: false, shown: -1, redraw: null };
+let bomLis = [];
+// kinematic chain in the model's own frame (z up, metres): name, offset, fixed rotation (w,x,y,z), joint axis
+const CHAIN = [['base', [0, 0, 0], [0, 0, 0, -1], ''], ['shoulder', [0, 0, .163], [1, 0, 0, 0], 'z'], ['upperarm', [0, .138, 0], [1, 0, 1, 0], 'y'],
+  ['forearm', [0, -.131, .425], [1, 0, 0, 0], 'y'], ['wrist1', [0, 0, .392], [1, 0, 1, 0], 'y'], ['wrist2', [0, .127, 0], [1, 0, 0, 0], 'z'],
+  ['wrist3', [0, 0, .1], [1, 0, 0, 0], 'y'], ['grip', [0, .1, 0], [-1, 1, 0, 0], '']];
+// finish of each mesh in the model file
+const MESH = { base_0: 'black', base_1: 'joint', shoulder_0: 'cap', shoulder_1: 'black', shoulder_2: 'joint', upperarm_0: 'alu', upperarm_1: 'black', upperarm_2: 'joint', upperarm_3: 'cap',
+  forearm_0: 'cap', forearm_1: 'alu', forearm_2: 'black', forearm_3: 'joint', wrist1_0: 'black', wrist1_1: 'cap', wrist1_2: 'joint', wrist2_0: 'black', wrist2_1: 'cap', wrist2_2: 'joint',
+  wrist3: 'alu', grip_dark: 'gdark', grip_gray: 'gsteel' };
+const REST = [.9, -1.75, 1.45, -1.3, -1.5708, 0];   // joint angles J1..J6 of the finished pose
+// where each part waits before it snaps in (model frame, metres) and how it is turned
+const OFF = [[0, 0, -.25], [-.5, .25, .05], [.62, .2, 0], [-.58, .35, .22], [.5, -.12, .34], [-.44, .42, .44], [.5, .32, .46], [.14, -.24, .5]];
+const ROT = [[0, 0, 0], [0, 0, -.7], [.5, 0, .4], [0, .6, -.5], [.6, 0, .5], [0, -.7, .4], [.5, .4, 0], [.8, 0, -.5]];
+const SC = 4;
+const MODEL_URL = 'assets/arm.glb';
+const linkOf = n => n.startsWith('grip') ? 'grip' : n === 'wrist3' ? 'wrist3' : n.split('_')[0];
+
+function show3dError(key) { const n = $('#no3d'); n.setAttribute('data-ui', key); n.textContent = u(key); n.style.display = 'grid'; $('#pct').textContent = ''; }
+
+function init3D() {
+  const T = window.THREE, cv = $('#part');
+  let gl = null; try { gl = cv.getContext('webgl2') || cv.getContext('webgl'); } catch (e) {}
+  if (!T || !gl || !T.GLTFLoader) { show3dError('no3d'); return; }
+  const R = new T.WebGLRenderer({ canvas: cv, context: gl, antialias: true, alpha: true });
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputEncoding = T.sRGBEncoding;
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 200);
+  const hemi = new T.HemisphereLight(0xe8f1ff, 0x1a2233, .9); S.add(hemi);
+  const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(6, 10, 8); S.add(key);
+  const fill = new T.DirectionalLight(0xbfd4ff, .55); fill.position.set(-8, 4, 3); S.add(fill);
+  const rim = new T.PointLight(0x22e5ff, 1.3, 40); rim.position.set(-5, 5, -5); S.add(rim);
+  const rim2 = new T.PointLight(0x6b6bff, 1.1, 40); rim2.position.set(6, 1, -6); S.add(rim2);
+  const M = {
+    black: new T.MeshStandardMaterial({ color: 0x1d2229, metalness: .3, roughness: .5 }),
+    joint: new T.MeshStandardMaterial({ color: 0x4b5361, metalness: .45, roughness: .4 }),
+    alu: new T.MeshStandardMaterial({ color: 0xc9cfd8, metalness: .55, roughness: .28 }),
+    cap: new T.MeshStandardMaterial({ color: 0x22e5ff, emissive: 0x0bb6cf, emissiveIntensity: .2, metalness: .25, roughness: .35 }),
+    gdark: new T.MeshStandardMaterial({ color: 0x23272e, metalness: .3, roughness: .55 }),
+    gsteel: new T.MeshStandardMaterial({ color: 0x8a94a3, metalness: .6, roughness: .32 }) };
+  const model = new T.Group(); S.add(model);
+  const zup = new T.Group(); zup.rotation.x = -Math.PI / 2; zup.scale.setScalar(SC); model.add(zup);
+  const links = []; let parent = zup;
+  CHAIN.forEach(([n, p, q, a], i) => {
+    const b = new T.Group(); b.position.set(p[0], p[1], p[2]); b.quaternion.set(q[1], q[2], q[3], q[0]).normalize(); parent.add(b);
+    const j = new T.Group(); b.add(j); const part = new T.Group(); j.add(part);
+    links.push({ n, a, j, part, off: new T.Vector3(...OFF[i]), rot: ROT[i] }); parent = j;
+  });
+  const byName = Object.fromEntries(links.map(l => [l.n, l]));
+  // build axis (shows while exploded) + floor grid
+  const axGeo = new T.BufferGeometry().setFromPoints([new T.Vector3(0, -1, 0), new T.Vector3(0, 5.4, 0)]);
+  const axMat = new T.LineDashedMaterial({ color: 0x22e5ff, dashSize: .14, gapSize: .1, transparent: true, opacity: .5 });
+  const axis = new T.Line(axGeo, axMat); axis.computeLineDistances(); model.add(axis);
+  const grid = new T.GridHelper(10, 20, 0x22e5ff, 0x334155); grid.position.y = -.02; grid.material.transparent = true; grid.material.opacity = .18; S.add(grid);
+
+  function themeColors() {
+    const light = root.getAttribute('data-theme') === 'light';
+    axMat.color.set(light ? 0x0e8fa8 : 0x22e5ff); M.cap.color.set(light ? 0x0ea5c0 : 0x22e5ff); M.cap.emissive.set(light ? 0x087d92 : 0x0bb6cf);
+    hemi.intensity = light ? 1.05 : .9; P3.shown = -1; if (RM) requestAnimationFrame(frame);
+  }
+  addEventListener('jd-theme', themeColors);
+
+  function size() {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h;
+    P3.dist = (w / h < .85 ? 10.6 : 8.6); cam.updateProjectionMatrix(); P3.shown = -1; if (RM) requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize', size);
+  if ('ResizeObserver' in window) new ResizeObserver(size).observe(cv);
+
+  const easeBack = x => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2; };
+  const W = i => { const a = .03 + i * .085; return [a, a + .22]; };
+  const qz = new T.Quaternion(), qj = new T.Quaternion(), v = new T.Vector3(), DIR = new T.Vector3(1.6, 1.05, 1.4).normalize();
+  let cur = RM ? 1 : 0, visible = true, ready = false, lastActive = -1;
+  const t0 = performance.now();
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(cv);
+  function setJoints(q) { for (let i = 1; i <= 6; i++) { const l = links[i]; l.j.rotation.set(0, 0, 0); l.j.rotation[l.a] = q[i - 1]; } }
+  function frame(now) {
+    if (!ready) return;
+    const target = heroProgress();
+    cur += (target - cur) * (RM ? 1 : .12);
+    if (Math.abs(target - cur) < .0005) cur = target;
+    const time = RM ? 0 : ((now || performance.now()) - t0) / 1000;
+    if (visible && (Math.abs(cur - P3.shown) > .0002 || !RM)) {
+      // once assembled, the arm comes alive: it sweeps, nods and turns its wrist
+      const live = RM ? 0 : clamp((cur - .9) / .1), lw = live * live * (3 - 2 * live);
+      setJoints([REST[0] + lw * .55 * Math.sin(time * .9), REST[1] + lw * .12 * Math.sin(time * 1.1), REST[2] + lw * .22 * Math.sin(time * 1.3 + .6),
+        REST[3] + lw * .4 * Math.sin(time * 1.7 + 1), REST[4] + lw * .3 * Math.sin(time * 1.4), REST[5] + lw * 1.2 * Math.sin(time * 1.2)]);
+      const e = cur * cur * (3 - 2 * cur);
+      model.rotation.y = .5 - .75 * (1 - e) + (RM ? 0 : .08 * lw * Math.sin(time * .5));
+      model.updateMatrixWorld(true); zup.getWorldQuaternion(qz); qz.invert();
+      let active = -1;
+      links.forEach((l, i) => {
+        const [a, b] = W(i); const tt = clamp((cur - a) / (b - a)); const k = 1 - (tt <= 0 ? 0 : easeBack(tt));
+        l.j.getWorldQuaternion(qj); qj.premultiply(qz).invert();
+        v.copy(l.off).multiplyScalar(k).applyQuaternion(qj); l.part.position.copy(v);
+        l.part.rotation.set(l.rot[0] * k, l.rot[1] * k, l.rot[2] * k);
+        if (tt > 0 && tt < 1) active = i; if (bomLis[i]) bomLis[i].classList.toggle('on', tt >= .98);
+      });
+      M.cap.emissiveIntensity = .12 + .45 * cur + (RM ? 0 : .3 * lw * (.5 + .5 * Math.sin(time * 3)));
+      const zt = clamp((cur - .2) / .72), zs = 1 - zt * zt * (3 - 2 * zt), d = P3.dist * (1 + .85 * zs), ty = 1.25 + 1.1 * zs, tx = -.3 * zs;
+      cam.position.copy(DIR).multiplyScalar(d); cam.position.x += tx; cam.position.y += ty - .4; cam.lookAt(tx, ty, .5 * e);
+      axMat.opacity = .5 * (1 - cur); grid.material.opacity = .08 + .14 * (1 - cur) + .06 * e;
+      R.render(S, cam); P3.shown = cur;
+      $('#pct').textContent = u('pct').replace('{n}', Math.round(cur * 100));
+      if (active >= 0) lastActive = active;
+      const arrow = lang === 'ar' ? '← ' : '→ ', bom = u('bom');
+      $('#nowPart').textContent = cur >= .995 ? u('assembled') : active >= 0 ? arrow + String(active + 1).padStart(2, '0') + ' ' + bom[active]
+        : cur < .02 ? u('toAssemble') : (lastActive >= 0 ? arrow + String(lastActive + 1).padStart(2, '0') + ' ' + bom[lastActive] : u('toAssemble'));
     }
-
-    function frame() {
-      ctx.clearRect(0, 0, w, h);
-      var link = 132 * dpr, mr = 170 * dpr;
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i];
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > w) p.vx *= -1;
-        if (p.y < 0 || p.y > h) p.vy *= -1;
-
-        var dmx = p.x - mouse.x, dmy = p.y - mouse.y;
-        var dm = Math.sqrt(dmx * dmx + dmy * dmy);
-        var near = dm < mr;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = near ? col.hot : col.idle;
-        ctx.fill();
-
-        if (near) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = col.hot.replace(/[\d.]+\)$/, (0.5 * (1 - dm / mr)).toFixed(3) + ')');
-          ctx.lineWidth = dpr; ctx.stroke();
-        }
-
-        for (var j = i + 1; j < pts.length; j++) {
-          var q = pts[j], dx = p.x - q.x, dy = p.y - q.y;
-          var d = Math.sqrt(dx * dx + dy * dy);
-          if (d < link) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = col.web + (0.14 * (1 - d / link)) + ')';
-            ctx.lineWidth = dpr * .7; ctx.stroke();
-          }
-        }
-      }
-      raf = requestAnimationFrame(frame);
-    }
-
-    size(); frame();
-    addEventListener('resize', size, { passive: true });
-    addEventListener('mousemove', function (e) { mouse.x = e.clientX * dpr; mouse.y = e.clientY * dpr; }, { passive: true });
-    addEventListener('mouseout', function () { mouse.x = mouse.y = -9999; });
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { cancelAnimationFrame(raf); } else { raf = requestAnimationFrame(frame); }
+    if (!RM) requestAnimationFrame(frame);
+  }
+  P3.redraw = () => { if (ready && RM) requestAnimationFrame(frame); };
+  $('#pct').textContent = u('loading3d');
+  const onModel = g => {
+    const meshes = []; g.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+    meshes.forEach(o => {
+      const nm = MESH[o.name] ? o.name : (o.parent && MESH[o.parent.name] ? o.parent.name : o.name);
+      o.material = M[MESH[nm] || 'black']; const l = byName[linkOf(nm)]; if (l) l.part.add(o);
     });
-  }
+    themeColors(); ready = true; P3.ok = true; P3.meshes = meshes.length; requestAnimationFrame(frame);
+  };
+  const onErr = err => { show3dError('no3dErr'); console.error('[jeemdev] 3D model', err); };
+  new T.GLTFLoader().load(MODEL_URL, onModel, undefined, onErr);
+}
 
-  /* typing roles — restartable so it follows a language switch */
-  var typeToken = 0;
-  function restartTyping() {
-    var el = $('#typed'); if (!el) return;
-    var roles = ((C.identity || {}).roles || []).map(t).filter(Boolean);
-    if (!roles.length) return;
+/* ======================================================
+   BOOT
+   ====================================================== */
+setLang(lang, false);
+try { init3D(); } catch (err) { show3dError('no3d'); console.error(err); }
 
-    typeToken++;
-    var mine = typeToken;
-    if (reduced) { el.textContent = roles[0]; return; }
-
-    var i = 0, ch = 0, del = false;
-    el.textContent = '';
-    (function tick() {
-      if (mine !== typeToken) return;      // a newer run took over
-      var word = roles[i % roles.length];
-      ch += del ? -1 : 1;
-      el.textContent = word.slice(0, ch);
-      var wait = del ? 40 : 85;
-      if (!del && ch === word.length) { wait = 1700; del = true; }
-      else if (del && ch === 0) { del = false; i++; wait = 320; }
-      setTimeout(tick, wait);
-    })();
-  }
-
-  /* scroll reveal + counters */
-  var revealIO = null;
-  function initReveal() {
-    if (revealIO) revealIO.disconnect();
-    revealIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('in');
-        $$('[data-count]', en.target).forEach(countUp);
-        if (en.target.hasAttribute('data-count')) countUp(en.target);
-        revealIO.unobserve(en.target);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
-
-    $$('.reveal').forEach(function (el, i) {
-      el.style.transitionDelay = Math.min(i % 6, 5) * 70 + 'ms';
-      revealIO.observe(el);
-    });
-  }
-
-  function countUp(el) {
-    if (el.dataset.done) return;
-    el.dataset.done = '1';
-    var end = Number(el.getAttribute('data-count')) || 0;
-    var suffix = el.getAttribute('data-suffix') || '';
-    if (reduced) { el.textContent = end + suffix; return; }
-    var dur = 1300, t0 = performance.now();
-    (function step(now) {
-      var p = Math.min(1, (now - t0) / dur);
-      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))) + suffix;
-      if (p < 1) requestAnimationFrame(step);
-    })(t0);
-  }
-
-  /* nav: sticky, active link, burger, language toggle */
-  function initNav() {
-    var nav = $('#nav'), burger = $('#burger'), links = $('#nav-links');
-    var bar = $('#scroll-bar'), top = $('#to-top');
-
-    function onScroll() {
-      var y = scrollY;
-      if (nav) nav.classList.toggle('stuck', y > 40);
-      if (top) top.classList.toggle('show', y > 600);
-      if (bar) {
-        var max = document.documentElement.scrollHeight - innerHeight;
-        bar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
-      }
-    }
-    addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    if (burger && links) {
-      burger.addEventListener('click', function () {
-        var open = links.classList.toggle('open');
-        burger.classList.toggle('open', open);
-        burger.setAttribute('aria-expanded', String(open));
-      });
-      links.addEventListener('click', function (e) {
-        if (e.target.tagName === 'A') {
-          links.classList.remove('open');
-          burger.classList.remove('open');
-          burger.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
-
-    var toggle = $('#lang-toggle');
-    if (toggle) toggle.addEventListener('click', function () {
-      applyLang(lang === 'en' ? 'ar' : 'en', true);
-    });
-
-    var th = $('#theme-toggle');
-    if (th) th.addEventListener('click', function () {
-      applyTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
-    });
-
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        var id = en.target.id;
-        $$('#nav-links a').forEach(function (a) {
-          a.classList.toggle('active', a.getAttribute('href') === '#' + id);
-        });
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    $$('main section[id]').forEach(function (s) { spy.observe(s); });
-  }
-
-  /* delegated clicks: project filters, read-more, document preview */
-  function initDelegates() {
-    document.addEventListener('click', function (ev) {
-      var chip = ev.target.closest('#filters .chip');
-      if (chip) {
-        $$('#filters .chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
-        var want = chip.getAttribute('data-f');
-        $$('#projects-grid .proj').forEach(function (card) {
-          var tags = (card.getAttribute('data-tags') || '').split('|');
-          card.classList.toggle('hide', want !== '*' && tags.indexOf(want) === -1);
-        });
-        return;
-      }
-
-      var more = ev.target.closest('.more');
-      if (more) {
-        var p = more.previousElementSibling;
-        var open = p.classList.toggle('clamp') === false;
-        more.textContent = open ? u('showLess') : u('readMore');
-        return;
-      }
-
-      var view = ev.target.closest('[data-view]');
-      if (view) openDoc(view.getAttribute('data-view'), view.getAttribute('data-title'),
-                        view.getAttribute('data-kind'));
-    });
-  }
-
-  /* custom cursor + magnetic buttons + 3D card tilt */
-  function initPointer() {
-    if (reduced || window.matchMedia('(pointer:coarse)').matches) return;
-    var cur = $('#cursor'), dot = $('.cursor__dot'), ring = $('.cursor__ring');
-    if (!cur) return;
-    var mx = 0, my = 0, rx = 0, ry = 0;
-
-    addEventListener('mousemove', function (e) {
-      mx = e.clientX; my = e.clientY;
-      if (dot) dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
-    }, { passive: true });
-
-    (function loop() {
-      rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;
-      if (ring) ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)' +
-        (cur.classList.contains('is-hot') ? ' scale(1.7)' : '');
-      requestAnimationFrame(loop);
-    })();
-
-    document.addEventListener('mouseover', function (e) {
-      cur.classList.toggle('is-hot', !!e.target.closest('a,button,input,textarea,.proj,.doc,.skill-card'));
-    });
-
-    document.addEventListener('mousemove', function (e) {
-      var b = e.target.closest('[data-magnet]');
-      $$('[data-magnet]').forEach(function (o) { if (o !== b) o.style.transform = ''; });
-      if (!b) return;
-      var r = b.getBoundingClientRect();
-      b.style.transform = 'translate(' + (e.clientX - r.left - r.width / 2) * 0.22 + 'px,' +
-                                         (e.clientY - r.top - r.height / 2) * 0.3 + 'px)';
-    }, { passive: true });
-
-    document.addEventListener('mousemove', function (e) {
-      var card = e.target.closest('.proj,.doc');
-      if (!card) return;
-      var r = card.getBoundingClientRect();
-      var px = (e.clientX - r.left) / r.width - .5;
-      var py = (e.clientY - r.top) / r.height - .5;
-      card.style.transform = 'perspective(900px) rotateX(' + (-py * 5).toFixed(2) +
-                             'deg) rotateY(' + (px * 6).toFixed(2) + 'deg) translateY(-6px)';
-    }, { passive: true });
-    document.addEventListener('mouseout', function (e) {
-      var card = e.target.closest('.proj,.doc');
-      if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
-    }, { passive: true });
-  }
-
-  /* document viewer modal */
-  var modal = null;
-  function openDoc(file, title, kind) {
-    modal = modal || $('#doc-modal');
-    if (!modal) return;
-    $('#doc-modal-title').textContent = title || file;
-
-    // an <iframe> renders a PDF; an image reads better in an <img>
-    var frame = $('#doc-modal-frame'), pic = $('#doc-modal-img');
-    var isImg = kind === 'image' || /\.(png|jpe?g|webp|gif)$/i.test(file);
-    if (pic) { pic.hidden = !isImg; pic.src = isImg ? file : ''; }
-    frame.hidden = isImg;
-    $('#doc-modal-frame').src = isImg ? '' : file;
-    $('#doc-modal-dl').href = file;
-    $('#doc-modal-tab').href = file;
-    modal.classList.add('open');
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeDoc() {
-    if (!modal) return;
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-    $('#doc-modal-frame').src = '';
-    var pic = $('#doc-modal-img'); if (pic) { pic.src = ''; pic.hidden = true; }
-    document.body.style.overflow = '';
-  }
-  function initModal() {
-    modal = $('#doc-modal'); if (!modal) return;
-    modal.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeDoc(); });
-    addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDoc(); });
-  }
-
-  /* Always-available routes out, for when mailto does nothing */
-  function showFallback(su, bd, plain) {
-    var box = $('#form-fallback'); if (!box) return;
-    var addr = (C.contact || {}).email || '';
-    var phone = ((C.contact || {}).phone || '').replace(/[^0-9]/g, '');
-
-    var gmail = 'https://mail.google.com/mail/?view=cm&fs=1&to=' +
-                encodeURIComponent(addr) + '&su=' + su + '&body=' + bd;
-    var wa = phone ? 'https://wa.me/' + phone + '?text=' + bd : '';
-
-    box.innerHTML =
-      '<p class="fb__title">' + u('fbTitle') + '</p>' +
-      '<div class="fb__row">' +
-        '<a class="btn btn--sm btn--outline" href="' + esc(gmail) + '" target="_blank" rel="noopener">' + u('fbGmail') + '</a>' +
-        (wa ? '<a class="btn btn--sm btn--outline" href="' + esc(wa) + '" target="_blank" rel="noopener">' + u('fbWhats') + '</a>' : '') +
-        '<button class="btn btn--sm btn--ghost" type="button" id="fb-copy">' + u('fbCopy') + '</button>' +
-      '</div>' +
-      '<p class="fb__addr">' + u('fbAddr') + ' <a href="mailto:' + esc(addr) + '" dir="ltr">' + esc(addr) + '</a></p>';
-    box.hidden = false;
-
-    $('#fb-copy').addEventListener('click', function () {
-      var btn = this;
-      copyText(plain).then(function () {
-        btn.textContent = u('fbCopied');
-        setTimeout(function () { btn.textContent = u('fbCopy'); }, 2200);
-      });
-    });
-  }
-
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).catch(legacyCopy);
-    }
-    return legacyCopy();
-
-    function legacyCopy() {
-      return new Promise(function (resolve) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.cssText = 'position:fixed;top:-1000px;opacity:0';
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
-        ta.remove();
-        resolve();
-      });
-    }
-  }
-
-  /* contact form */
-  function initForm() {
-    var form = $('#contact-form'); if (!form) return;
-    var status = $('#form-status');
-    var endpoint = (C.contact || {}).formEndpoint || '';
-    var mailto = (C.contact || {}).email || '';
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      status.className = 'form-status';
-      status.textContent = '';
-      var fb = $('#form-fallback'); if (fb) fb.hidden = true;
-
-      var ok = true;
-      $$('.field', form).forEach(function (f) {
-        var input = $('input,textarea', f);
-        if (!input || !input.required) return;
-        var bad = !input.value.trim() ||
-          (input.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.value));
-        f.classList.toggle('invalid', bad);
-        if (bad) ok = false;
-      });
-      if (!ok) { status.className = 'form-status err'; status.textContent = u('invalid'); return; }
-
-      var data = new FormData(form);
-
-      if (!endpoint) {
-        // No backend configured. Try the visitor's mail client, but never rely
-        // on it: plenty of devices have none, and the click would do nothing.
-        var nm = data.get('name'), em = data.get('email');
-        var subjectRaw = data.get('subject') || ('Portfolio — ' + nm);
-        var bodyRaw = data.get('message') + '\n\n— ' + nm + ' <' + em + '>';
-        var su = encodeURIComponent(subjectRaw), bd = encodeURIComponent(bodyRaw);
-
-        // open through a throwaway anchor so a missing handler cannot blank the page
-        try {
-          var a = document.createElement('a');
-          a.href = 'mailto:' + mailto + '?subject=' + su + '&body=' + bd;
-          a.style.display = 'none';
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(function () { a.remove(); }, 0);
-        } catch (err) {}
-
-        status.className = 'form-status ok';
-        status.textContent = u('mailing');
-        showFallback(su, bd, subjectRaw + '\n\n' + bodyRaw);
-        return;
-      }
-
-      // give the notification a useful subject line and make Reply go to the sender
-      var who = data.get('name') || 'a visitor';
-      data.append('_subject', 'jeemdev.net — ' + (data.get('subject') || 'message from ' + who));
-      data.append('_replyto', data.get('email') || '');
-
-      var btn = $('#send-btn');
-      btn.disabled = true; btn.textContent = u('sending');
-      fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-        .then(function (r) { if (!r.ok) throw new Error('bad status'); })
-        .then(function () {
-          form.reset();
-          status.className = 'form-status ok';
-          status.textContent = u('sent');
-        })
-        .catch(function () {
-          status.className = 'form-status err';
-          status.textContent = u('failed') + mailto;
-        })
-        .then(function () { btn.disabled = false; btn.textContent = u('send'); });
-    });
-  }
-
-  /* loader */
-  function initLoader() {
-    var el = $('#loader'); if (!el) return;
-    var bar = $('.loader__bar span', el), pct = $('.loader__pct', el);
-    var v = 0;
-    var timer = setInterval(function () {
-      v = Math.min(100, v + Math.random() * 18 + 6);
-      bar.style.width = v + '%';
-      pct.textContent = Math.floor(v) + '%';
-      if (v >= 100) {
-        clearInterval(timer);
-        setTimeout(function () { el.classList.add('done'); }, 260);
-        setTimeout(function () { el.remove(); }, 1100);
-      }
-    }, 130);
-  }
-
-  /* easter egg: type "jeem" anywhere */
-  function initEgg() {
-    var buf = '';
-    addEventListener('keydown', function (e) {
-      if (e.key.length !== 1) return;
-      buf = (buf + e.key.toLowerCase()).slice(-4);
-      if (buf === 'jeem') {
-        document.documentElement.animate(
-          [{ filter: 'hue-rotate(0deg)' }, { filter: 'hue-rotate(360deg)' }],
-          { duration: 1600, iterations: 1 }
-        );
-      }
-    });
-  }
-
-  /* ======================================================
-     BOOT
-     ====================================================== */
-  function boot() {
-    applyTheme(detectTheme());
-    applyLang(detectLang(), false);
-
-    var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
-
-    // each feature is independent: one failing must never take the rest down
-    [initLoader, initCanvas, initNav, initDelegates,
-     initPointer, initModal, initForm, initEgg].forEach(function (fn) {
-      try { fn(); } catch (err) { console.error('[jeemdev] ' + fn.name + ' failed', err); }
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else { boot(); }
+function onScroll() {
+  const h = root.scrollHeight - innerHeight; $('#prog').style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+  $('#toTop').classList.toggle('show', scrollY > innerHeight * 1.2);
+  updateCircuit();
+}
+addEventListener('scroll', onScroll, { passive: true });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(buildCircuit, 120); });
+addEventListener('load', buildCircuit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildCircuit);
+if ('ResizeObserver' in window) new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(buildCircuit, 120); }).observe($('#jobs'));
+buildCircuit(); onScroll();
 })();
