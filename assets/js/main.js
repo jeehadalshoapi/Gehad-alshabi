@@ -474,7 +474,8 @@ function buildCircuit() {
   const box = $('#circuit'), svg = $('#trace'), jobs = $$('#jobs .job'); if (!jobs.length) return;
   const bx = box.getBoundingClientRect().top + scrollY; const H = box.offsetHeight; CI.H = H;
   svg.setAttribute('viewBox', '0 0 70 ' + H); svg.setAttribute('height', H);
-  const narrow = innerWidth <= 600, X = narrow ? 18 : 26, J = narrow ? 30 : 40, cardX = narrow ? 54 : 78;
+  // on phones the trace sits in a slimmer 36px gutter (see .circuit in the stylesheet)
+  const narrow = innerWidth <= 600, X = narrow ? 12 : 26, J = narrow ? 24 : 40, cardX = narrow ? 36 : 78;
   const ys = jobs.map(j => j.getBoundingClientRect().top + scrollY - bx + 34);
   let d = 'M' + X + ' 0', vias = '', pads = '';
   ys.forEach((y, i) => {
@@ -534,7 +535,8 @@ function init3D() {
   let gl = null; try { gl = cv.getContext('webgl2') || cv.getContext('webgl'); } catch (e) {}
   if (!T || !gl || !T.GLTFLoader) { show3dError('no3d'); return; }
   const R = new T.WebGLRenderer({ canvas: cv, context: gl, antialias: true, alpha: true });
-  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputEncoding = T.sRGBEncoding;
+  // phones render at 1.5x at most: sharp enough on a small panel, and far lighter on the GPU
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.5 : 2)); R.outputEncoding = T.sRGBEncoding;
   const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 200);
   const hemi = new T.HemisphereLight(0xe8f1ff, 0x1a2233, .9); S.add(hemi);
   const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(6, 10, 8); S.add(key);

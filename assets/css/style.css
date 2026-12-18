@@ -185,7 +185,7 @@ section{padding:110px 0 30px;position:relative}
 .job.edu{padding:18px 24px}
 .job.edu h3{font-size:18px}
 .ref{font:11px var(--mono);color:var(--muted);position:absolute;top:14px;inset-inline-end:18px;letter-spacing:.06em}
-@media(max-width:600px){.circuit{padding-inline-start:54px}.job{padding:20px}.ref{display:none}}
+@media(max-width:600px){.circuit{padding-inline-start:36px}.job{padding:18px 16px;margin-bottom:18px}.job h3{font-size:19px}.job ul{padding-inline-start:18px;font-size:15px}.job.edu{padding:16px}.ref{display:none}}
 
 /* education */
 .subH{margin:60px 0 20px;font-size:22px;letter-spacing:-.01em}
@@ -285,6 +285,37 @@ footer .credit{font-size:13px}footer .credit a{color:inherit}
 #docModalImg{object-fit:contain;background:var(--surface2);padding:16px}
 .modal iframe[hidden],#docModalImg[hidden]{display:none}
 @media(max-width:700px){.modal__panel{inset:0;border-radius:0;border:0}.modal__title{display:none}.modal__bar{justify-content:flex-end}}
+
+/* ---------- phones ---------- */
+@media(max-width:600px){
+  section{padding:64px 0 12px}
+  .secH{margin-bottom:24px}
+  .lead{margin:-8px 0 24px}
+  .about p{font-size:16px}
+  .skill{padding:20px}
+  .chip{font-size:13px;padding:5px 10px}
+  .cert.big{padding:20px}
+  .proj .body{padding:18px}
+  .doc{padding:20px}
+  form.card{padding:18px}
+  .subH{margin-top:44px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stats li{min-width:0;padding:14px 16px}
+  .stats b{font-size:26px}
+  /* the 3D panel: the parts list covered the arm, so it goes; the caption stacks instead of wrapping */
+  .bom{display:none}
+  .figCap{flex-direction:column;align-items:stretch;gap:2px;left:14px;right:14px;bottom:10px;font-size:11.5px}
+  .figCap strong{font-size:10px}
+  .figCap .now{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pct{text-align:start;font-size:11.5px}
+  footer{padding:40px 20px 76px}
+  #toTop{width:40px;height:40px;bottom:14px;inset-inline-end:14px}
+}
+@media(max-width:400px){
+  header .wrap{gap:10px}
+  .logo{font-size:15px}
+  .wrap{width:min(1180px,100% - 32px)}
+}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
